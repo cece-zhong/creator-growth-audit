@@ -10,22 +10,27 @@ Instead of generic AI advice like *"improve your hook"* or *"post more consisten
 
 ---
 
-## 🖼️ Report Preview (Generated from Anonymized Sample Data)
+## 🖼️ Report Preview (Real Creator Audit Showcase)
 
-### 1. 30-Second Health Console & View Distribution
-*Dual-track Red/Yellow/Green KPI cards, Notion-style collapsible outline rail, and click-to-inspect post cards.*
+### 1. 30-Second Health Console & Traffic Entry Breakdown
+*Dual-track KPI funnel cards, top 3 highest-ROI actions, Notion-style collapsible outline rail, and Home Feed vs. Video Feed entry diagnosis.*
 
-![30-Second Health Console Preview](./assets/preview-overview.png)
+![30-Second Health Console & Traffic Entry](./assets/preview-1-console-traffic.png)
 
-### 2. Cover CTR Benchmark & 3:4 Safe-Zone Wireframe
-*Side-by-side performance ranking paired with a ready-to-use 3:4 cover layout wireframe (with UI avoid zones).*
+### 2. Top 3 vs. Bottom 3 Real Covers Side-by-Side + Commonalities
+*Pairs CTR with real thumbnails side-by-side to extract repeatable cover formulas and visual patterns to retire.*
 
-![Cover CTR and 3:4 Wireframe Preview](./assets/preview-cover-wireframe.png)
+![Top 3 vs Bottom 3 Real Covers](./assets/preview-2-cover-top-bottom.png)
 
-### 3. Pre-Publish 60-Second Interactive Checklist & Experiment Tracker
-*Auto-saved filming checklist + editable 24h / 72h / 7d experiment table to close the growth loop.*
+### 3. 0–5s Opening Deep Dive + 5-Step Hook Formula & Storyboard
+*Compares Top vs. Bottom 5s retention openings, extracts commonalities, and writes second-by-second Before → After teleprompter scripts.*
 
-![Pre-Publish Checklist and Experiment Tracker Preview](./assets/preview-action.png)
+![0-5s Opening Deep Dive & 5-Step Hook Formula](./assets/preview-3-opening-storyboard.png)
+
+### 4. Next-Week Execution Sheet & 60-Second Pre-Publish Checklist
+*Concrete filming briefs, auto-saved interactive 60-second checklist, and 24h / 72h / 7d experiment loop.*
+
+![Next-Week Execution Sheet & 60s Checklist](./assets/preview-4-checklist-tracker.png)
 
 ---
 
