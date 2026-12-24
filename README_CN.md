@@ -1,6 +1,6 @@
 # creator-growth-audit · 社交媒体创作者增长诊断 Skill
 
-[English](./README.md) | **简体中文**
+[English](./README.md) | **简体中文** | **🌐 [在线交互式报告 Demo ↗](https://cece-zhong.github.io/creator-growth-audit/)**
 
 > **Crafted by [Cece (@cece-zhong)](https://github.com/cece-zhong)** — *Ideas made useful.*
 

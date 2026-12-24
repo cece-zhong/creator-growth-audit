@@ -1,6 +1,6 @@
 # creator-growth-audit
 
-**English** | [简体中文](./README_CN.md)
+**English** | [简体中文](./README_CN.md) | **🌐 [Live Interactive Demo ↗](https://cece-zhong.github.io/creator-growth-audit/)**
 
 > **Crafted by [Cece (@cece-zhong)](https://github.com/cece-zhong)** — *Ideas made useful.*
 
