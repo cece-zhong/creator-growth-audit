@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+sample-audit.json
+sample-report.html
+local_data/
+*.png
+*.jpg
+*.jpeg
+*.mp4
+*.mov

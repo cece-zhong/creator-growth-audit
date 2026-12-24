@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据分析与可执行性改进报告</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600&family=Noto+Serif+SC:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wine:#4a1c10;--deep:#31110a;--stage:#180805;--ice:#dcebf8;--rose:#e78a66;--violet:#c99a86;--grey:#d8b8aa;
+  --ok:#8cc99e;--warn:#e8c47a;--bad:#e77b66;--na:#a99b94;
+  --script:'Dancing Script',cursive;--sans:'Open Sans',system-ui,sans-serif;--serif:'Noto Serif SC',Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--stage);color:var(--ice);font-family:var(--serif);overflow-x:hidden}
+a{color:inherit}
+.topbar{position:fixed;inset:0 0 auto;height:70px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 4vw;background:rgba(28,9,5,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(228,239,250,.12)}
+.wordmark{text-decoration:none;font:600 13px var(--serif);letter-spacing:.14em;display:flex;align-items:center;gap:10px}
+.wordmark i{width:6px;height:6px;border-radius:50%;background:var(--rose);display:inline-block}
+.top-right{display:flex;align-items:center;gap:16px}
+.lang-switch{display:inline-flex;border:1px solid rgba(228,239,250,.4);border-radius:999px;padding:2px;font:600 11px var(--mono)}
+.lang-switch button{appearance:none;background:transparent;border:0;color:var(--ice);padding:3px 10px;border-radius:999px;cursor:pointer;font:inherit;opacity:.68;transition:.15s}
+.lang-switch button.is-active{background:var(--ice);color:var(--deep);opacity:1}
+
+/* Notion-style collapsible TOC */
+.toc-rail{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:45;display:flex;flex-direction:column;gap:9px;padding:12px 9px;background:rgba(42,16,10,.82);backdrop-filter:blur(10px);border:1px solid rgba(228,239,250,.28);border-radius:10px;cursor:pointer;transition:opacity .2s;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.toc-tick{display:block;width:14px;height:2.5px;background:rgba(228,239,250,.42);border-radius:2px;transition:.2s}
+.toc-tick.is-active{width:22px;background:var(--rose)}
+.toc-panel{position:fixed;left:14px;top:82px;max-height:calc(100vh - 104px);width:258px;z-index:46;background:rgba(44,16,10,.96);backdrop-filter:blur(16px);border:1px solid rgba(228,239,250,.28);border-radius:10px;padding:16px 14px;overflow-y:auto;box-shadow:0 18px 46px rgba(0,0,0,.5);transform:translateX(-290px);opacity:0;pointer-events:none;transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .2s}
+.toc.is-open .toc-panel{transform:translateX(0);opacity:1;pointer-events:auto}
+.toc.is-open .toc-rail{opacity:0;pointer-events:none}
+.toc-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid rgba(228,239,250,.18);font:600 11px var(--mono);letter-spacing:.08em;color:var(--violet)}
+.toc-btn{background:transparent;border:1px solid rgba(228,239,250,.3);color:var(--ice);padding:2px 7px;border-radius:4px;font:11px var(--serif);cursor:pointer;margin-left:4px}
+.toc-btn.is-pinned{background:rgba(231,138,102,.25);border-color:var(--rose)}
+.toc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.toc-sec>a{display:flex;gap:8px;padding:6px 8px;border-radius:5px;text-decoration:none;font:600 13px/1.4 var(--serif);transition:background .15s}
+.toc-sec>a:hover,.toc-sec.is-active>a{background:rgba(228,239,250,.12)}
+.toc-sec.is-active>a{color:var(--rose)}
+.toc-sec>a em{font:600 11px var(--mono);opacity:.65;font-style:normal}
+
+/* Slides & two-tone wine-red rhythm */
+.slide{min-height:100vh;padding:96px 6vw 64px;position:relative;scroll-margin-top:72px;margin-bottom:20px;--page-k:1;--page-scale:1;--page-opacity:1;transform:scale(var(--page-scale));opacity:var(--page-opacity);transform-origin:center center;will-change:transform,opacity;border-radius:calc((1 - var(--page-k)) * 28px);box-shadow:0 24px 64px rgba(0,0,0,.46);border-top:1px solid rgba(228,239,250,.16)}
+.slide.is-wine{background:var(--wine)}
+.slide.is-deep{background:var(--deep)}
+.cover{display:flex;flex-direction:column;justify-content:space-between}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.14em;color:var(--violet);text-transform:uppercase}
+.cover h1{font:500 clamp(60px,9vw,132px)/1.02 var(--script);margin:28px 0 24px;color:var(--ice)}
+.cover-sub{font:400 clamp(18px,2.2vw,26px)/1.5 var(--serif);color:var(--grey);max-width:640px;margin:0}
+.cover-foot{display:flex;justify-content:space-between;align-items:center;padding-top:24px;border-top:1px solid rgba(228,239,250,.22);font:13px var(--mono);color:var(--grey)}
+.sec-meta{display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(228,239,250,.24);font:12px var(--mono);letter-spacing:.08em;color:var(--grey)}
+.sec-head{margin:28px 0 22px;max-width:1140px}
+.sec-head h2{font:500 clamp(40px,5vw,72px)/1.12 var(--script);margin:0 0 8px}
+.sec-head .cn-sub{display:inline-block;margin-left:14px;font:400 17px/1.4 var(--serif);color:var(--grey)}
+.sec-head p{margin:8px 0 0;font:15px/1.7 var(--serif);color:var(--grey);max-width:820px}
+.stage{max-width:1140px;padding:12px 0 24px}
+.conclusion{max-width:1140px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(228,239,250,.28);font:600 16px/1.7 var(--serif);color:var(--ice)}
+
+/* Shared components */
+.step-head{display:flex;align-items:baseline;gap:12px;border-top:1px solid rgba(228,239,250,.28);padding-top:18px;margin:26px 0 14px}
+.step-head:first-child{margin-top:0;border-top:0;padding-top:0}
+.step-head em{font:600 11px var(--mono);letter-spacing:.12em;color:var(--rose);font-style:normal}
+.step-head h3{margin:0;font:600 18px/1.35 var(--serif)}
+.bench{display:flex;flex-wrap:wrap;gap:10px 22px;padding:12px 16px;background:rgba(228,239,250,.06);border-left:2px solid var(--violet);margin-bottom:14px;font:13px/1.6 var(--serif)}
+.badge{display:inline-block;padding:2px 8px;border-radius:2px;font:600 11px/1.4 var(--serif);white-space:nowrap}
+.badge.is-ok{background:rgba(140,201,158,.18);color:var(--ok);border:1px solid rgba(140,201,158,.45)}
+.badge.is-warn{background:rgba(232,196,122,.18);color:var(--warn);border:1px solid rgba(232,196,122,.45)}
+.badge.is-bad{background:rgba(231,123,102,.2);color:var(--bad);border:1px solid rgba(231,123,102,.5)}
+.badge.is-na{background:rgba(169,155,148,.16);color:var(--grey);border:1px solid rgba(169,155,148,.35)}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kpi{padding:16px 18px;border:1px solid rgba(228,239,250,.2);background:rgba(228,239,250,.06);border-top:3px solid var(--violet)}
+.kpi.is-ok{border-top-color:var(--ok)}.kpi.is-warn{border-top-color:var(--warn)}.kpi.is-bad{border-top-color:var(--bad)}
+.kpi span{display:block;font-size:12px;color:var(--grey);margin-bottom:4px}
+.kpi strong{display:block;font:600 30px/1.1 var(--sans);margin-bottom:6px}
+.kpi small{display:block;font-size:12px;line-height:1.5;color:var(--grey)}
+.bar{display:grid;grid-template-columns:156px minmax(100px,1fr) 80px 76px;gap:12px;align-items:center;border-top:1px solid rgba(228,239,250,.22);padding:9px 4px;font-size:13.5px;cursor:pointer;transition:background .15s}
+.bar:last-child{border-bottom:1px solid rgba(228,239,250,.22)}
+.bar:hover{background:rgba(174,158,134,.14)}
+.bar:hover .bar-name{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.bar>i{display:block;height:6px;background:rgba(228,239,250,.14)}
+.bar>i>b{display:block;height:100%;background:var(--violet)}
+.bar>i>b.is-ok{background:var(--ok)}.bar>i>b.is-warn{background:var(--warn)}.bar>i>b.is-bad{background:var(--bad)}
+.bar strong{font:600 16px var(--sans);text-align:right}
+.bar small{grid-column:2/5;color:var(--grey);font-size:12px;line-height:1.55;margin-top:-4px}
+.bar small span{display:block}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.card{padding:18px 20px;background:rgba(228,239,250,.05);border:1px solid rgba(228,239,250,.18)}
+.card.is-good{border-top:3px solid var(--ok)}.card.is-bad{border-top:3px solid var(--bad)}.card.is-after{border-top:3px solid var(--ok);background:rgba(140,201,158,.07)}
+.card h4{margin:0 0 10px;font:600 15.5px/1.35 var(--serif);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card p,.card li{font-size:13.8px;line-height:1.7;margin:0 0 8px}
+.card ul{margin:0;padding-left:18px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;line-height:1.55}
+.tbl th,.tbl td{padding:9px 8px;border-top:1px solid rgba(228,239,250,.22);text-align:left;vertical-align:top}
+.tbl th{color:var(--violet);font-weight:600;border-top:0}
+.tbl tr[data-pid]{cursor:pointer}.tbl tr[data-pid]:hover{background:rgba(174,158,134,.12)}
+.tbl tr[data-pid]:hover td:first-child strong{text-decoration:underline;text-underline-offset:4px}
+.tbl tr.home-hit{background:rgba(140,201,158,.13);box-shadow:inset 3px 0 0 var(--ok)}
+.cover-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.cover-grid figure{margin:0}
+.cover-grid img{display:block;width:100%;height:180px;object-fit:cover;border:1px solid rgba(228,239,250,.22)}
+.cover-grid figcaption{padding-top:6px;font-size:12.5px}
+.wire-wrap{display:grid;grid-template-columns:185px 1fr;gap:18px;align-items:start;margin-top:10px}
+.wire{aspect-ratio:3/4;border:1px solid rgba(228,239,250,.45);background:rgba(0,0,0,.25);position:relative;display:flex;flex-direction:column;font-size:11.5px}
+.wire-top{height:40%;background:rgba(228,239,250,.08);border-bottom:1px dashed rgba(228,239,250,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center}
+.wire-mid{position:absolute;top:33%;left:8%;right:8%;background:rgba(74,28,16,.92);border:1px solid var(--ok);padding:5px 6px;text-align:center;font-weight:600;font-size:12px}
+.wire-bot{flex:1;background:rgba(140,201,158,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 8px 34px;text-align:center;color:var(--ok)}
+.wire-avoid{position:absolute;left:0;right:0;bottom:0;height:28px;background:rgba(231,123,102,.32);border-top:1px dashed var(--bad);display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:10px;color:#ffd5cc}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.pill{padding:5px 10px;border:1px solid rgba(140,201,158,.45);background:rgba(140,201,158,.12);font-size:12.5px}
+.pill b{color:var(--ok);margin-right:4px}
+.copybox{margin-top:10px;padding:12px 14px;border:1px dashed rgba(228,239,250,.38);background:rgba(0,0,0,.2)}
+.copy-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font:600 12px var(--serif);color:var(--violet)}
+.copy-btn{background:transparent;color:var(--ice);border:1px solid rgba(228,239,250,.4);padding:3px 10px;font-size:12px;cursor:pointer}
+.copy-btn:hover{background:rgba(228,239,250,.14)}
+.timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0}
+.tl-node{padding:12px;border-top:3px solid var(--ok);background:rgba(228,239,250,.05);font-size:12.5px;line-height:1.55}
+.tl-node b{display:block;font:600 12px var(--mono);color:var(--rose);margin-bottom:4px}
+.checklist{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.check-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(228,239,250,.22);background:rgba(228,239,250,.06);font-size:13.5px;line-height:1.55;cursor:pointer}
+.check-item input{margin-top:3px;accent-color:var(--rose);transform:scale(1.15)}
+.check-item.is-done{opacity:.58;text-decoration:line-through}
+.edit-cell{background:rgba(228,239,250,.08);border:1px dashed rgba(228,239,250,.38);padding:4px 8px;min-width:60px;display:inline-block}
+.footnote{margin-top:24px;padding-top:14px;border-top:1px dashed rgba(228,239,250,.28);font-size:12px;line-height:1.7;color:var(--grey)}
+#modal{position:fixed;inset:0;background:rgba(16,6,4,.78);display:none;align-items:center;justify-content:center;z-index:99;padding:24px}
+#modal.open{display:flex}
+.modal-box{background:#34120a;border:1px solid rgba(228,239,250,.3);max-width:700px;width:100%;max-height:88vh;overflow:auto;padding:24px}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.modal-head h3{margin:0;font-size:19px}
+.modal-close{background:none;border:1px solid rgba(228,239,250,.4);color:var(--ice);padding:4px 12px;cursor:pointer}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kv div{padding:8px 10px;background:rgba(228,239,250,.06);border-top:1px solid rgba(228,239,250,.2)}
+.kv span{display:block;font-size:11px;color:var(--grey)}
+.kv strong{font:600 16px var(--sans)}
+@media(max-width:860px){.kpi-grid,.grid-2,.grid-3,.cover-grid,.timeline,.wire-wrap,.checklist{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 66px 64px;gap:8px}}
+@media(prefers-reduced-motion:reduce){.slide{transform:none!important;opacity:1!important;border-radius:0!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="#cover" id="wordmark">创作者 <i></i> 报告</a>
+  <div class="top-right">
+    <div class="lang-switch" id="langSwitch"><button type="button" data-lang="zh" class="is-active">中文</button><button type="button" data-lang="en">EN</button></div>
+  </div>
+</header>
+<aside class="toc" id="toc">
+  <div class="toc-rail" id="tocRail"></div>
+  <nav class="toc-panel" id="tocPanel"></nav>
+</aside>
+<main id="app"></main>
+<div id="modal"><div class="modal-box"><div class="modal-head"><h3 id="mTitle"></h3><button type="button" class="modal-close" id="mClose">✕</button></div><div id="mBody"></div></div></div>
+
+<script type="application/json" id="REPORT_DATA">__REPORT_DATA_JSON__</script>
+<script>
+(() => {
+  const payload = JSON.parse(document.getElementById('REPORT_DATA').textContent);
+  const audit = payload.audit;
+  const covers = payload.covers || {};
+  const custom = payload.narrative || {};
+  const items = audit.posts.map(x => ({ ...x.data, grades: x.grades, issues: x.issues, bottleneck: x.primary_bottleneck }));
+  const byId = Object.fromEntries(items.map(p => [p.post_id, p]));
+  const b = audit.baselines;
+
+  let lang = 'zh';
+  const T = (zh, en) => lang === 'en' ? en : zh;
+  const fmt = n => n == null ? T('待补','N/A') : Math.round(n).toLocaleString(lang === 'en' ? 'en-US' : 'zh-CN');
+  const pct = n => n == null ? T('待补','N/A') : Number(n).toFixed(n >= 10 ? 1 : 2).replace(/\.00$/, '') + '%';
+  const safe = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const badge = (g, zh, en) => {
+    const def = { ok: T('优秀','Strong'), warn: T('一般','Average'), bad: T('待急救','Urgent'), na: T('待补/隔离','N/A') };
+    return `<span class="badge is-${g||'na'}">${zh ? T(zh, en||zh) : (def[g]||def.na)}</span>`;
+  };
+  const bar = (p, val, max, disp, st, note) => `<div class="bar" data-pid="${p.post_id}"><span class="bar-name">${safe(p.short || p.title)}</span><i><b class="is-${st}" style="width:${val==null?0:Math.max(3,Math.min(100,val/max*100))}%"></b></i><strong>${disp}</strong><span>${badge(st)}</span>${note?`<small>${note}</small>`:''}</div>`;
+  const copyBox = (label, text) => `<div class="copybox"><div class="copy-top"><span>${label}</span><button type="button" class="copy-btn" data-copy="${safe(text)}">${T('一键复制','Copy')}</button></div><p style="margin:0;font-size:13.5px;line-height:1.7">${safe(text).replace(/\n/g,'<br>')}</p></div>`;
+
+  const tocEl = document.getElementById('toc');
+  const tocRail = document.getElementById('tocRail');
+  const tocPanel = document.getElementById('tocPanel');
+  let pinned = false;
+  tocRail.addEventListener('mouseenter', () => tocEl.classList.add('is-open'));
+  tocRail.addEventListener('click', () => { pinned = true; tocEl.classList.add('is-open'); renderToc(); });
+  tocEl.addEventListener('mouseleave', () => { if (!pinned) tocEl.classList.remove('is-open'); });
+
+  const modal = document.getElementById('modal');
+  document.getElementById('mClose').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+  const openModal = id => {
+    const p = byId[id]; if (!p) return;
+    document.getElementById('mTitle').textContent = p.title || p.short;
+    const d = p.derived || {};
+    const kvs = [
+      [T('观看 / 曝光','Views / Impr.'), `${fmt(p.views)} / ${fmt(p.impressions)}`],
+      [T('封面点击率','Cover CTR'), pct(p.cover_ctr_pct)],
+      [T('5s完播 / 2s退出','5s Ret / 2s Exit'), `${pct(p.retention_5s_pct)} / ${pct(p.exit_2s_pct)}`],
+      [T('均播 / 进度','Avg Watch / Depth'), `${p.avg_watch_s ?? T('待补','N/A')}s (${pct(d.watch_progress_pct)})`],
+      [T('藏 / 评 / 转 / 赞','Save/Cmt/Share/Like'), `${fmt(p.saves)} / ${fmt(p.comments)} / ${fmt(p.shares)} / ${fmt(p.likes)}`],
+      [T('涨粉 / 首页占比','Follows / Home %'), `${fmt(p.follows)} / ${p.traffic?.['首页推荐'] != null ? p.traffic['首页推荐']+'%' : T('待补','N/A')}`]
+    ];
+    document.getElementById('mBody').innerHTML = `<div class="kv">${kvs.map(([k,v])=>`<div><span>${k}</span><strong>${v}</strong></div>`).join('')}</div><p style="margin-top:14px;font-size:13.5px;line-height:1.7"><strong>${T('第一诊断瓶颈：','Primary Bottleneck: ')}</strong>${safe(p.bottleneck)}</p>`;
+    modal.classList.add('open');
+  };
+
+  let tocSpec = [];
+  function renderToc() {
+    tocRail.innerHTML = tocSpec.map(s => `<span class="toc-tick" data-tick="${s.id}"></span>`).join('');
+    tocPanel.innerHTML = `<div class="toc-head"><span>${T('页面目录 · OUTLINE','OUTLINE · TOC')}</span><div><button class="toc-btn ${pinned?'is-pinned':''}" id="tocPin">${pinned?T('已固定','Pinned'):T('固定','Pin')}</button><button class="toc-btn" id="tocClose">✕</button></div></div><ul class="toc-list">${tocSpec.map(s=>`<li class="toc-sec" data-sec="${s.id}"><a href="#${s.id}"><em>${s.num}</em><span>${T(s.zh,s.en)}</span></a></li>`).join('')}</ul>`;
+    document.getElementById('tocPin').addEventListener('click', () => { pinned = !pinned; renderToc(); });
+    document.getElementById('tocClose').addEventListener('click', () => { pinned = false; tocEl.classList.remove('is-open'); renderToc(); });
+  }
+
+  function render() {
+    document.title = T('数据分析与可执行性改进报告', 'Data Analysis & Actionable Growth Report');
+    document.getElementById('wordmark').innerHTML = T('创作者 <i></i> 报告', 'Creator <i></i> Report');
+    document.querySelectorAll('#langSwitch button').forEach(btn => btn.classList.toggle('is-active', btn.dataset.lang === lang));
+
+    const sortedViews = [...items].sort((a,b) => (b.views||0) - (a.views||0));
+    const maxV = sortedViews[0]?.views || 1;
+    const ctrItems = items.filter(p => p.cover_ctr_pct != null).sort((a,b) => b.cover_ctr_pct - a.cover_ctr_pct);
+    const retItems = items.filter(p => p.retention_5s_pct != null).sort((a,b) => b.retention_5s_pct - a.retention_5s_pct);
+    const progItems = items.filter(p => p.derived?.watch_progress_pct != null).sort((a,b) => b.derived.watch_progress_pct - a.derived.watch_progress_pct);
+    const engItems = [...items].sort((a,b) => (b.derived?.save_rate_pct||0) - (a.derived?.save_rate_pct||0));
+
+    const slide = (id, num, tone, enTitle, cnTitle, lead, body, concl) => `
+      <section class="slide ${tone}" id="${id}">
+        <div class="sec-meta"><span>${num} / ${T(cnTitle, enTitle)}</span><span>${T('创作者表现报告','Creator Performance Report')}</span></div>
+        <div class="sec-head"><h2>${enTitle}<span class="cn-sub">${T(cnTitle,'')}</span></h2><p>${lead}</p></div>
+        <div class="stage">${body}</div>
+        <div class="conclusion">${concl}</div>
+      </section>`;
+
+    const ctrMed = b.cover_ctr_pct?.median;
+    const retMed = b.retention_5s_pct?.median;
+    const progMed = b.watch_progress_pct?.median;
+    const cmtMed = b.comment_rate_pct?.median;
+
+    const s1 = `<section class="slide is-wine cover" id="cover">
+      <div class="eyebrow">${T('创作者数据洞察','CREATOR INSIGHTS')} · ${safe(audit.platform.toUpperCase())}</div>
+      <div><h1>Ideas made useful.</h1><p class="cover-sub">${T('数据分析与可执行性改进报告','Data Analysis & Actionable Growth Report')}</p></div>
+      <div class="cover-foot"><a href="#s-overview" style="text-decoration:none">${T('向下滚动探索 ↓','Scroll to explore ↓')}</a><span>01 / 08</span></div>
+    </section>`;
+
+    const s2 = slide('s-overview', '02', 'is-deep', 'See the whole picture.', '账号总览与选题定位矩阵',
+      T('30 秒体检总控台 + 播放分布 + 选题类型表现矩阵，快速锁定最大漏斗掉点。','30-second health console, view distribution, and topic positioning matrix.'),
+      `<div class="step-head"><em>STEP 00</em><h3>${T('30 秒体检总控台','30-Second Health Console')}</h3></div>
+      <div class="kpi-grid">
+        <div class="kpi ${ctrMed>=8?'is-ok':ctrMed>=4?'is-warn':'is-bad'}"><span>${T('封面点击率中位数','Median Cover CTR')}</span><strong>${pct(ctrMed)}</strong>${badge(ctrMed>=8?'ok':ctrMed>=4?'warn':'bad')}</div>
+        <div class="kpi ${retMed>=50?'is-ok':retMed>=35?'is-warn':'is-bad'}"><span>${T('5 秒留存中位数','Median 5s Retention')}</span><strong>${pct(retMed)}</strong>${badge(retMed>=50?'ok':retMed>=35?'warn':'bad')}</div>
+        <div class="kpi ${progMed>=25?'is-ok':progMed>=15?'is-warn':'is-bad'}"><span>${T('中段观看进度中位数','Median Watch Depth')}</span><strong>${pct(progMed)}</strong>${badge(progMed>=25?'ok':progMed>=15?'warn':'bad')}</div>
+        <div class="kpi ${cmtMed>=0.8?'is-ok':cmtMed>=0.3?'is-warn':'is-bad'}"><span>${T('评论率中位数','Median Comment Rate')}</span><strong>${pct(cmtMed)}</strong>${badge(cmtMed>=0.8?'ok':cmtMed>=0.3?'warn':'bad')}</div>
+      </div>
+      <div class="step-head"><em>STEP 01</em><h3>${T('全量播放分布（点击任意行查看全量档案）','View Distribution (Click any row for full metrics)')}</h3></div>
+      ${sortedViews.map(p => bar(p, p.views, maxV, fmt(p.views), p.views >= maxV*0.4 ? 'ok' : p.views >= maxV*0.1 ? 'warn' : 'bad', `<span>${T('发布时间：','Published: ')}${safe(p.published_at || 'N/A')}</span><span>${T('优化建议：','Next Fix: ')}${safe(p.bottleneck)}</span>`)).join('')}
+      <div class="step-head"><em>STEP 02</em><h3>${T('选题类型表现矩阵','Topic Positioning Matrix')}</h3></div>
+      <table class="tbl"><thead><tr><th>${T('选题类型','Topic Pillar')}</th><th>${T('篇数','Posts')}</th><th>${T('篇均观看','Avg Views')}</th><th>${T('中位 CTR','Med CTR')}</th><th>${T('中位 5s','Med 5s')}</th><th>${T('中位收藏','Med Save')}</th></tr></thead><tbody>
+        ${audit.topic_matrix.map(t => `<tr><td><strong>${safe(t.topic_group)}</strong></td><td>${t.post_count}</td><td><strong>${fmt(t.avg_views)}</strong></td><td>${pct(t.median_ctr_pct)}</td><td>${pct(t.median_retention_5s_pct)}</td><td>${pct(t.median_save_rate_pct)}</td></tr>`).join('')}
+      </tbody></table>`,
+      custom.overview_conclusion || T('优先放大篇均播放与收藏率双高的核心选题，集中修复红灯指标。','Double down on top-performing topic pillars and fix the #1 red-light funnel leak first.'));
+
+    const s3 = slide('s-cover', '03', 'is-wine', 'Why did they click?', '封面与标题深度解剖',
+      T('双轨基准 + Top vs Bottom 对比 + 3:4 手机构图安全线框。','Dual-track CTR benchmark, Top vs. Bottom comparison, and 3:4 safe-zone wireframe.'),
+      `<div class="bench"><span>${T(`本号 CTR 中位数：<b>${pct(ctrMed)}</b>`, `Account Median CTR: <b>${pct(ctrMed)}</b>`)}</span></div>
+      ${ctrItems.map(p => bar(p, p.cover_ctr_pct, Math.max(12, ctrItems[0]?.cover_ctr_pct||12), pct(p.cover_ctr_pct), p.grades?.cover_ctr_pct?.domain||'na', '')).join('')}
+      <div class="step-head"><em>STEP 02</em><h3>${T('3:4 手机封面安全构图模板','3:4 Cover Safe-Zone Wireframe')}</h3></div>
+      <div class="card is-after"><div class="wire-wrap"><div class="wire"><div class="wire-top"><strong>${T('上方 40%｜人物出镜','Top 40% | Face')}</strong></div><div class="wire-mid">${T('≤8字结果大字','Short Result Headline')}</div><div class="wire-bot"><strong>${T('下方 60%｜单一成品特写','Bottom 60% | Hero Output')}</strong></div><div class="wire-avoid"><span>${T('标题避让区','Title Avoid')}</span><span>03:30</span></div></div><div><p>${T('保持“人物 40% + 单一高清成品特写 60%”结构，核心大字压在分界安全区，严禁落入底部 28px 遮挡区。标题必须体现「动作 + 具体结果」（≤20字）。','Use a 40% face + 60% single hero output split, place the short headline in the safe middle zone, and keep titles action + result focused.')}</p></div></div></div>`,
+      T('封面优化先改“成果是否第一眼可见”，单张封面只放大 1 个最抓人的成品。','Make the concrete output unmistakable at first glance — spotlight 1 hero visual per cover.'));
+
+    const s4 = slide('s-open', '04', 'is-deep', 'Who stays after five seconds?', '前 5 秒开头深度解剖',
+      T('5 秒留存与 2 秒退出联动诊断 + 通用 5 步前 5 秒文案逻辑公式。','5s retention & 2s exit audit with the reusable 5-step opening hook formula.'),
+      `${retItems.map(p => bar(p, p.retention_5s_pct, 80, pct(p.retention_5s_pct), p.small_sample_guard ? 'na' : (p.grades?.retention_5s_pct?.domain||'na'), `${T('2秒退出率','2s Exit')} ${pct(p.exit_2s_pct)}${p.small_sample_guard ? ` · ⚠️ ${safe(p.small_sample_guard)}` : ''}`)).join('')}
+      <div class="step-head"><em>STEP 02</em><h3>${T('通用 5 步前 5 秒黄金文案公式','Reusable 5-Step 0–5s Hook Formula')}</h3></div>
+      <div class="card is-after">
+        <div class="pills">
+          <span class="pill"><b>1</b>${T('一句话点痛点','Pain Point')}</span>
+          <span class="pill"><b>2</b>${T('亮解法/成果','Visible Output')}</span>
+          <span class="pill"><b>3</b>${T('极低代价承诺','Low-Cost Promise')}</span>
+          <span class="pill"><b>4</b>${T('明确好处','Viewer Benefit')}</span>
+          <span class="pill"><b>5</b>${T('立刻进第一步','Step 1 Immediately')}</span>
+        </div>
+        <p>${T('0–1 秒必须亮真实成品画面，前 5 秒内 ≥ 2 次画面切换，彻底删净 >0.3 秒停顿气口与寒暄废话。','Show the real output at 0–1s, include ≥2 visual cuts inside 0–5s, and strip all >0.3s pauses and filler intros.')}</p>
+      </div>`,
+      T('把 5 秒留存推过 50%、2 秒退出压到 ≤ 32%，是撬动首页大流量池的第一杠杆。','Pushing 5s retention past 50% and 2s exit under 32% is the #1 lever to unlock Home Feed traffic.'));
+
+    const s5 = slide('s-depth', '05', 'is-wine', 'Does the middle keep giving?', '视频中段结构与节奏解剖',
+      T('按「平均观看进度 = 均播 ÷ 总时长」公平对比内容深度，消灭前 25 秒流失悬崖。','Fairly compare mid-video pacing via Watch Progress % (Avg Watch ÷ Duration).'),
+      `${progItems.map(p => bar(p, p.derived.watch_progress_pct, 50, pct(p.derived.watch_progress_pct), p.derived.watch_progress_pct>=25?'ok':p.derived.watch_progress_pct>=15?'warn':'bad', `${T('均播','Avg')} ${p.avg_watch_s}s / ${T('总长','Len')} ${p.duration_s}s`)).join('')}
+      <div class="step-head"><em>STEP 02</em><h3>${T('黄金分段节奏轴（推荐 1:40 – 4:30）','Golden Pacing Axis (1:40 – 4:30)')}</h3></div>
+      <div class="timeline">
+        <div class="tl-node"><b>00:00–00:05</b>${T('成品炸场 + 5步钩子','Output Hook + 5-Step Intro')}</div>
+        <div class="tl-node"><b>00:05–00:25</b>${T('必给第1个可抄步骤','Deliver Step 1 Before 25s')}</div>
+        <div class="tl-node"><b>00:25–02:30</b>${T('每12秒切镜/章节条','Cut/Zoom Every 12s')}</div>
+        <div class="tl-node"><b>02:30–03:30</b>${T('中段对比微钩子','Before/After Mid Twist')}</div>
+        <div class="tl-node"><b>${T('最后20秒','Final 20s')}</b>${T('3秒截图清单+下期承诺','3s Save Frame + Follow Hook')}</div>
+      </div>`,
+      T('严控单篇时长在 1:40–4:30，每条只打透 1 个核心场景，前 25 秒必须交付第 1 个实质步骤。','Keep tutorials within 1:40–4:30, focus on 1 concrete use case, and deliver Step 1 within 25 seconds.'));
+
+    const s6 = slide('s-eng', '06', 'is-deep', 'Why did they save, talk & follow?', '互动钩子与关注转化解剖',
+      T('赞/藏/评/转/关独立拆解，配齐“3秒截图清单 + 60秒置顶评论”双引擎。','Independent Save / Comment / Share / Follow breakdown with copy-ready CTA templates.'),
+      `<table class="tbl"><thead><tr><th>${T('作品','Post')}</th><th>${T('收藏率','Save %')}</th><th>${T('评论率','Cmt %')}</th><th>${T('分享率','Share %')}</th><th>${T('涨粉率','Follow %')}</th></tr></thead><tbody>
+        ${engItems.map(p => `<tr data-pid="${p.post_id}"><td><strong>${safe(p.short||p.title)}</strong></td><td>${pct(p.derived?.save_rate_pct)} ${badge(p.grades?.save_rate_pct?.domain)}</td><td>${pct(p.derived?.comment_rate_pct)} ${badge(p.grades?.comment_rate_pct?.domain)}</td><td>${pct(p.derived?.share_rate_pct)} ${badge(p.grades?.share_rate_pct?.domain)}</td><td>${pct(p.derived?.follow_rate_pct)} ${badge(p.grades?.follow_rate_pct?.domain)}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="grid-2" style="margin-top:16px">
+        ${copyBox(T('片尾 3 秒可截图总结帧模板','3-Second Screenshot Save Frame'), T('【屏幕大字：3 步核心模板】\nStep 1：明确 1 个具体场景\nStep 2：直接套用结构化步骤/提示词\nStep 3：微调 1 处细节导出成品\n（建议截图保存）','[3-Step Reusable Blueprint]\nStep 1: Pick 1 concrete use case\nStep 2: Apply the structured template\nStep 3: Polish 1 detail & ship\n(Screenshot to save)'))}
+        ${copyBox(T('发布后 60 秒置顶评论模板','60-Second Pinned Comment Template'), T('视频里用到的完整文字版模板/提示词我整理好了～需要的朋友可以在评论区留个关键词，或者告诉我你平时最头疼哪一步，我看到都会回你！','I packed the full copyable template/prompt from this video into a doc! Drop a keyword or tell me your biggest bottleneck below and I will share it!'))}
+      </div>`,
+      T('片尾 3 秒总结帧拉收藏，发布后 60 秒温和置顶评论拉互动，既不踩平台红线又能撬动下一级流量池。','Pair a 3s screenshot summary (saves) with a 60s pinned comment (comments) to lift distribution safely.'));
+
+    const s7 = slide('s-prod', '07', 'is-wine', 'Polish what viewers feel.', '制作观感体检（去焦虑版）',
+      T('只检查 4 个客观可改的制作变量，绝不使用制造焦虑的主观标签。','4 objective, actionable production checks with zero vanity anxiety.'),
+      `<div class="grid-2">
+        <div class="card"><h4>01｜${T('画质与导出码率','Export Quality & Bitrate')}</h4><p>${T('导出 1080P / 60fps / 高码率（15–20Mbps），避免聊天软件二次压缩直传平台。','Export 1080P / 60fps high bitrate; upload directly without chat compression.')}</p></div>
+        <div class="card"><h4>02｜${T('景别构图与避让区','Framing & Safe Zones')}</h4><p>${T('人物占画面 1/3–1/2，核心字幕避开底部 20% 标题栏与右侧点赞栏。','Keep face balanced and text above the bottom 20% UI overlay zone.')}</p></div>
+        <div class="card"><h4>03｜${T('前 5 秒声音与去口癖','0–5s Audio & Dead-Air')}</h4><p>${T('删净前 5 秒所有 >0.3s 停顿与口语垫词，语速提至 1.1x。','Trim all >0.3s pauses and verbal fillers in 0–5s; pace at 1.1x.')}</p></div>
+        <div class="card"><h4>04｜${T('画面动态频率','Visual Cut Rhythm')}</h4><p>${T('前 5 秒 ≥ 2 次切屏，中段每 12–15 秒给一次缩放或章节条。','≥2 visual cuts in 0–5s; zoom or section marker every 12–15s.')}</p></div>
+      </div>`,
+      T('零成本最高回报的两件事：高码率直传 + 前 5 秒砍净气口并切 2 次真实成品画面。','Highest zero-cost wins: high-bitrate upload + zero dead air and ≥2 cuts in 0–5s.'));
+
+    const s8 = slide('s-action', '08', 'is-deep', 'Ship the next three.', '下周可执行作战总表',
+      T('开拍前 60 秒自检清单（自动保存勾选）+ 下一轮实验复盘对比表。','Interactive 60-second pre-publish checklist + editable next-round experiment tracker.'),
+      `<div class="step-head"><em>STEP 01</em><h3>${T('开拍 & 发布前 60 秒自检清单','Pre-Publish 60-Second Checklist')} (<span id="chkProg">0/6</span>)</h3></div>
+      <div class="checklist" id="checklist">
+        ${[
+          T('封面采用 40% 人物 + 60% 单一成品特写，避开底部 28px 遮挡区','Cover uses 40% face + 60% single hero output above bottom 28px'),
+          T('前 5 秒按 5 步逻辑公式，删净 >0.3s 气口，≥ 2 次切屏','0–5s follows 5-step formula, zero >0.3s pauses, ≥2 cuts'),
+          T('总时长控制在 1:40–4:30，前 25 秒给出第 1 个实质步骤','Duration within 1:40–4:30; Step 1 delivered before 25s'),
+          T('1080P / 60fps 高码率直传，不经压缩','Exported at 1080P/60fps high bitrate, direct upload'),
+          T('片尾停留 3 秒可截图总结帧 + 下期预告','3s screenshot summary frame + next-episode hook'),
+          T('发布后 60 秒内自发低门槛置顶评论','Low-friction pinned comment posted within 60s')
+        ].map((txt,i)=>`<label class="check-item"><input type="checkbox" data-c="c${i}"><span>${txt}</span></label>`).join('')}
+      </div>
+      <div class="step-head"><em>STEP 02</em><h3>${T('下一轮实验复盘对比表（点击虚线格可直接填写）','Experiment Tracker (Click cells to log)')}</h3></div>
+      <table class="tbl"><thead><tr><th>${T('实验任务','Experiment')}</th><th>${T('改动变量','Variable')}</th><th>24h</th><th>72h</th><th>7d</th></tr></thead><tbody>
+        <tr><td><strong>${T('实验 01','Experiment 01')}</strong></td><td><span class="edit-cell" contenteditable="true">${T('封面/前5秒','Cover / 0–5s')}</span></td><td><span class="edit-cell" contenteditable="true">-</span></td><td><span class="edit-cell" contenteditable="true">-</span></td><td><span class="edit-cell" contenteditable="true">-</span></td></tr>
+        <tr><td><strong>${T('实验 02','Experiment 02')}</strong></td><td><span class="edit-cell" contenteditable="true">${T('中段节奏/钩子','Pacing / CTA')}</span></td><td><span class="edit-cell" contenteditable="true">-</span></td><td><span class="edit-cell" contenteditable="true">-</span></td><td><span class="edit-cell" contenteditable="true">-</span></td></tr>
+      </tbody></table>
+      <p class="footnote">${T('数据备注：本报告由 xhs-virality-diagnosis 开源 Skill 自动核验生成，所有异常口径与小样本作品均已自动标记，未编造任何缺失数据。','Data Note: Generated by xhs-virality-diagnosis open-source Skill. Outliers and small samples are automatically guarded with zero fabricated metrics.')}</p>`,
+      T('每次只改 1 个核心变量，用 24h / 72h / 7d 实测数据持续沉淀账号自己的爆款公式。','Change 1 core variable per test and log 24h / 72h / 7d results to compound your winning formula.'));
+
+    document.getElementById('app').innerHTML = s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8;
+    tocSpec = [
+      {id:'cover',num:'01',zh:'封面',en:'Cover'},{id:'s-overview',num:'02',zh:'总览与定位',en:'Overview'},
+      {id:'s-cover',num:'03',zh:'封面与标题',en:'Cover & Title'},{id:'s-open',num:'04',zh:'前 5 秒开头',en:'0–5s Opening'},
+      {id:'s-depth',num:'05',zh:'中段节奏',en:'Mid-Video Depth'},{id:'s-eng',num:'06',zh:'互动钩子',en:'Engagement'},
+      {id:'s-prod',num:'07',zh:'制作体检',en:'Production'},{id:'s-action',num:'08',zh:'下周作战表',en:'Action Plan'}
+    ];
+    renderToc();
+
+    // Checklist persistence
+    const cbs = document.querySelectorAll('#checklist input');
+    const sync = () => {
+      let n = 0, st = {};
+      cbs.forEach(c => { st[c.dataset.c] = c.checked; c.closest('.check-item').classList.toggle('is-done', c.checked); if (c.checked) n++; });
+      document.getElementById('chkProg').textContent = `${n}/${cbs.length}`;
+      try { localStorage.setItem('xhs_skill_chk', JSON.stringify(st)); } catch {}
+    };
+    try { const s = JSON.parse(localStorage.getItem('xhs_skill_chk')||'{}'); cbs.forEach(c => { if (s[c.dataset.c]) c.checked = true; }); } catch {}
+    cbs.forEach(c => c.addEventListener('change', sync));
+    sync();
+
+    // Scroll spy
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        document.querySelectorAll('[data-sec]').forEach(x => x.classList.toggle('is-active', x.dataset.sec === id));
+        document.querySelectorAll('[data-tick]').forEach(x => x.classList.toggle('is-active', x.dataset.tick === id));
+      }
+    }), { rootMargin: '-30% 0px -55% 0px', threshold: 0 });
+    document.querySelectorAll('.slide').forEach(s => io.observe(s));
+    updatePages();
+  }
+
+  document.getElementById('app').addEventListener('click', e => {
+    const cp = e.target.closest('[data-copy]');
+    if (cp) { navigator.clipboard?.writeText(cp.dataset.copy).then(() => { const o = cp.textContent; cp.textContent = T('已复制 ✓','Copied ✓'); setTimeout(() => cp.textContent = o, 1400); }); return; }
+    const row = e.target.closest('[data-pid]');
+    if (row) openModal(row.dataset.pid);
+  });
+  document.getElementById('langSwitch').addEventListener('click', e => {
+    const b = e.target.closest('[data-lang]');
+    if (!b || b.dataset.lang === lang) return;
+    lang = b.dataset.lang;
+    render();
+  });
+
+  let pending = false;
+  const updatePages = () => {
+    pending = false;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const h = innerHeight;
+    document.querySelectorAll('.slide').forEach(el => {
+      const r = el.getBoundingClientRect();
+      let k = 1;
+      if (r.top > 0) k = Math.max(0, Math.min(1, (h - r.top) / (h * 0.85)));
+      else if (r.bottom < h) k = Math.max(0, Math.min(1, r.bottom / (h * 0.85)));
+      el.style.setProperty('--page-k', k.toFixed(3));
+      el.style.setProperty('--page-scale', (0.90 + 0.10 * k).toFixed(3));
+      el.style.setProperty('--page-opacity', (0.58 + 0.42 * k).toFixed(3));
+    });
+  };
+  const sched = () => { if (!pending) { pending = true; requestAnimationFrame(updatePages); } };
+  addEventListener('scroll', sched, { passive: true });
+  addEventListener('resize', sched);
+  render();
+})();
+</script>
+</body>
+</html>
