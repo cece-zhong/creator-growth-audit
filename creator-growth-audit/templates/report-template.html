@@ -163,7 +163,8 @@ a{color:inherit}
   const byId = Object.fromEntries(items.map(p => [p.post_id, p]));
   const b = audit.baselines;
 
-  let lang = 'zh';
+  const urlParams = new URLSearchParams(location.search);
+  let lang = urlParams.get('lang') === 'en' ? 'en' : 'zh';
   const T = (zh, en) => lang === 'en' ? en : zh;
   const fmt = n => n == null ? T('待补','N/A') : Math.round(n).toLocaleString(lang === 'en' ? 'en-US' : 'zh-CN');
   const pct = n => n == null ? T('待补','N/A') : Number(n).toFixed(n >= 10 ? 1 : 2).replace(/\.00$/, '') + '%';
@@ -402,6 +403,10 @@ a{color:inherit}
   addEventListener('scroll', sched, { passive: true });
   addEventListener('resize', sched);
   render();
+  if (location.hash) {
+    const target = document.querySelector(location.hash);
+    if (target) { target.scrollIntoView({ behavior: 'instant' }); updatePages(); }
+  }
 })();
 </script>
 </body>

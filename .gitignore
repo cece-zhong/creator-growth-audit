@@ -5,6 +5,7 @@ sample-audit.json
 sample-report.html
 local_data/
 *.png
+!assets/*.png
 *.jpg
 *.jpeg
 *.mp4

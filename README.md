@@ -1,93 +1,115 @@
-# creator-growth-audit · 社交媒体创作者增长诊断 Skill
+# creator-growth-audit
+
+**English** | [简体中文](./README_CN.md)
 
 > **Crafted by [Cece (@cece-zhong)](https://github.com/cece-zhong)** — *Ideas made useful.*
->
-> **Turn raw social media creator analytics + covers + videos (Xiaohongshu, Douyin, TikTok, Instagram, YouTube, Bilibili) into a step-by-step, executable dual wine-red bilingual HTML diagnosis report — zero generic AI fluff.**
->
-> 将创作者在任意社交平台（小红书 / 抖音 / B站 / TikTok / Instagram / YouTube）的后台数据截图 / CSV、封面图与视频片段，转化为一份**打开就能照着改封面、念前 5 秒口播、剪中段节奏、发置顶评论**的双酒红高定交互式 HTML 诊断报告（支持右上角 `中文 / EN` 一键切换 + Notion 风格左侧折叠目录）。
+
+An **AI Agent Skill** for creators across **YouTube, Instagram, TikTok, LinkedIn, Facebook, Xiaohongshu (RedNote), Douyin & Bilibili**.
+
+Instead of generic AI advice like *"improve your hook"* or *"post more consistently,"* `creator-growth-audit` pairs your verified performance metrics with your actual **covers, titles, 0–5s openings, mid-video pacing, and engagement hooks**, compares **Top vs. Bottom performers** to extract concrete commonalities, and generates a **step-by-step, bilingual (`EN / 中文`) interactive HTML growth audit report** with Before/After rewrites and next-week filming plans.
 
 ---
 
-## ✨ 核心亮点 / Key Features
+## 🖼️ Report Preview (Generated from Anonymized Sample Data)
 
-- **双轨数据标尺（Dual-Track Benchmarks）**：自动对照「平台/赛道领域参考线 + 本账号中位数」输出红/黄/绿评级，支持 `--platform (xiaohongshu|douyin|bilibili)` 与 `--niche (tool_tutorial|consumer_goods|lifestyle|opinion)` 自适应切换。
-- **自动异常拦截与小样本防误导**：自动隔离 `观看 > 曝光`、`均播 > 视频总长` 等异常口径，自动给 `观看 < 300` 或 `老粉占比 > 25%` 的作品打防误导标签。
-- **强制 5 步解剖锁（No Generic Fluff）**：封面与标题 / 前 5 秒开头 / 中段观看进度 / 互动钩子四大板块，全部强制执行「双轨标尺 → Top vs Bottom 并排拆解 → 共性提炼 → Before/After 逐字逐帧改稿 → 单一变量实验卡」。
-- **开箱即用的高定交互报告**：
-  - 30 秒体检总控台（4 张漏斗 KPI 大卡）
-  - 3:4 手机比例封面安全构图线框（含底部避让区）
-  - 通用 5 步前 5 秒黄金文案逻辑公式
-  - 一键复制置顶评论 / 总结帧 / 提词器话术
-  - 开拍前 60 秒交互式勾选自检清单（自动本地保存）+ 可编辑 24h/72h/7d 实验追踪表
-  - 右上角 **`中文 / EN`** 无刷新双语切换 + 左侧 **Notion 风格折叠目录**
+### 1. 30-Second Health Console & View Distribution
+*Dual-track Red/Yellow/Green KPI cards, Notion-style collapsible outline rail, and click-to-inspect post cards.*
+
+![30-Second Health Console Preview](./assets/preview-overview.png)
+
+### 2. Cover CTR Benchmark & 3:4 Safe-Zone Wireframe
+*Side-by-side performance ranking paired with a ready-to-use 3:4 cover layout wireframe (with UI avoid zones).*
+
+![Cover CTR and 3:4 Wireframe Preview](./assets/preview-cover-wireframe.png)
+
+### 3. Pre-Publish 60-Second Interactive Checklist & Experiment Tracker
+*Auto-saved filming checklist + editable 24h / 72h / 7d experiment table to close the growth loop.*
+
+![Pre-Publish Checklist and Experiment Tracker Preview](./assets/preview-action.png)
 
 ---
 
-## 📦 目录结构 / Repository Structure
+## ✨ What Makes This Different
+
+- **Dual-Track Benchmarks (`--platform` + `--niche`)**: Evaluates every post against both **platform/niche reference lines** and **your own account median** so you never misread performance.
+- **Automatic Outlier & Small-Sample Guardrails**: Isolates anomalous metrics (e.g., `views > impressions`, `avg_watch > duration`) and flags low-sample / high-fan-share posts (`views < 300` or `fan_share > 25%`) so you never accidentally copy a non-viral outlier.
+- **Mandatory 5-Step Anatomy Lock**: Every core funnel stage (**Cover & Title**, **0–5s Opening**, **Mid-Video Depth**, **Engagement & Conversion**) strictly outputs:
+  1. Dual-track data benchmark (Green / Yellow / Red)
+  2. Top vs. Bottom real-content comparison
+  3. Concrete commonalities (what to repeat vs. stop)
+  4. Step-by-step **Before → After** rewrites (including a reusable **5-Step 0–5s Hook Formula** and 1-click copyable CTAs)
+  5. Single-variable experiment card
+- **Zero-Dependency Self-Contained HTML**: Dual wine-red editorial design, instant **`中文 / EN`** toggle, Notion-style collapsible sidebar TOC, smooth scroll-scale page transitions, and 100% local privacy.
+
+---
+
+## 📦 Repository Structure
 
 ```text
 creator-growth-audit/
+├── README.md                         # English documentation
+├── README_CN.md                      # 简体中文文档
+├── assets/                           # Anonymized report preview screenshots
 ├── examples/
-│   └── sample-posts.csv              # 匿名化示例数据（可直接试跑）
-└── creator-growth-audit/             # 可直接安装的完整 Skill 目录
-    ├── SKILL.md                      # 完整诊断工作流与强制 5 步解剖规范
+│   └── sample-posts.csv              # Fictional sample dataset for quick testing
+└── creator-growth-audit/             # Installable AI Agent Skill
+    ├── SKILL.md                      # End-to-end audit workflow & 5-step anatomy lock
     ├── references/
-    │   ├── platform-benchmarks.md    # 多平台曝光机制、互动权重与双轨标准
-    │   ├── anatomy-frameworks.md     # 四大板块解剖模板与 5 步开头公式库
-    │   └── report-design-system.md   # 双酒红视觉系统与交互组件规范
+    │   ├── platform-benchmarks.md    # Multi-platform traffic mechanics & dual-track rules
+    │   ├── anatomy-frameworks.md     # 4-pillar anatomy templates & 5-step opening formulas
+    │   └── report-design-system.md   # Dual wine-red editorial design & interaction spec
     ├── templates/
-    │   └── report-template.html      # 零隐私依赖的通用单页 HTML 报告模板
+    │   └── report-template.html      # Zero-privacy-data universal bilingual HTML template
     └── scripts/
-        ├── audit_and_benchmark.py    # 数据核验、双轨评级、掉点定位与选题矩阵
-        ├── extract_video_frames.py   # 基于 ffmpeg 的 0–5s 及中段抽帧工具
-        └── render_report.py          # 一键渲染自包含交互式 HTML 报告
+        ├── audit_and_benchmark.py    # Data validator, dual-track grader & topic matrix engine
+        ├── extract_video_frames.py   # ffmpeg helper to extract 0–5s & mid-video keyframes
+        └── render_report.py          # Renders a self-contained bilingual HTML report
 ```
 
 ---
 
-## 🚀 30 秒安装与使用 / Quick Start
+## 🚀 Quick Start (30 Seconds)
 
-### 1. 安装 Skill 到你的 AI Agent（任选其一）
+### Option 1: Install as an AI Agent Skill
 
 ```bash
+git clone https://github.com/cece-zhong/creator-growth-audit.git
+
 # Antigravity (Global)
-cp -R creator-growth-audit ~/.gemini/config/skills/
+cp -R creator-growth-audit/creator-growth-audit ~/.gemini/config/skills/
 
 # Claude Code (Global)
-cp -R creator-growth-audit ~/.claude/skills/
+cp -R creator-growth-audit/creator-growth-audit ~/.claude/skills/
 
 # Cursor / Workspace-local (.agents)
-cp -R creator-growth-audit .agents/skills/
+cp -R creator-growth-audit/creator-growth-audit .agents/skills/
 ```
 
-安装完成后，直接在新对话里丢入你的后台截图 / CSV 表格 / 封面图，说：
-> **「用 creator-growth-audit 帮我分析这批账号数据并生成可执行诊断报告」**
+Then simply drop your analytics screenshots / CSV export + post covers into a chat and ask:
+> *"Use `creator-growth-audit` to diagnose my creator metrics and build an actionable bilingual HTML growth report."*
 
-### 2. 或直接用命令行试跑示例数据 / Try the CLI on Sample Data
+### Option 2: Run the CLI Directly on Sample Data
 
 ```bash
-# Step 1: 核验数据、计算双轨基准与漏斗掉点
+# 1. Audit metrics, compute dual-track benchmarks & locate primary bottlenecks
 python3 creator-growth-audit/scripts/audit_and_benchmark.py \
   examples/sample-posts.csv \
   --platform xiaohongshu \
   --niche tool_tutorial \
   --output sample-audit.json
 
-# Step 2: 一键渲染自包含双语 HTML 报告
+# 2. Render the self-contained bilingual HTML report
 python3 creator-growth-audit/scripts/render_report.py \
   sample-audit.json \
   --output sample-report.html
 
-# Step 3: 浏览器打开预览
+# 3. Preview in your browser
 open sample-report.html
 ```
 
 ---
 
-## 🔒 隐私说明 / Privacy
+## 🔒 Privacy & License
 
-本仓库不含任何真实创作者隐私数据或个人图片；`.gitignore` 已默认忽略本地截图与导出报告。使用本 Skill 时，所有数据分析与 HTML 渲染均在本地完成。
-
-## 📄 License
-
-MIT License
+- **100% Local & Private**: No creator screenshots, covers, or private metrics are ever uploaded to external servers.
+- **License**: [MIT](./LICENSE)
