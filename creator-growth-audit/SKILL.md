@@ -1,9 +1,9 @@
 ---
-name: xhs-virality-diagnosis
-description: Diagnose a creator's Xiaohongshu (小红书) account and posts by pairing verified performance metrics with real content slices (covers, titles, 0–5s openings, mid-video pacing, and engagement hooks), comparing Top vs. Bottom performers to extract concrete commonalities, and generating a step-by-step, executable wine-red editorial HTML report with Before/After rewrites. Use whenever the user uploads Xiaohongshu analytics screenshots, CSV/JSON exports, post covers, or video clips/transcripts and asks for a content performance review, virality analysis, cover/opening/structure optimization, or next-week filming plan.
+name: creator-growth-audit
+description: Diagnose a social media creator's account and posts (Xiaohongshu, Douyin, TikTok, Instagram, Bilibili, YouTube) by pairing verified performance metrics with real content slices (covers, titles, 0–5s openings, mid-video pacing, and engagement hooks), comparing Top vs. Bottom performers to extract concrete commonalities, and generating a step-by-step, executable dual wine-red bilingual HTML report with Before/After rewrites. Use whenever the user uploads creator analytics screenshots, CSV/JSON exports, post covers, or video clips/transcripts and asks for a content performance review, virality analysis, cover/opening/structure optimization, or next-week filming plan.
 ---
 
-# 小红书作品传播价值深度诊断 Skill
+# 社交媒体创作者增长诊断与内容优化 Skill（Creator Growth Audit）
 
 将创作者的后台数据、封面图、标题、视频片段/逐字稿与评论反馈强绑定，通过 **「双轨数据标尺 → Top vs Bottom 原素材并排解剖 → 好/坏共性提炼 → 手把手 Before → After 逐字/逐帧改造 → 下期可验证任务单」** 的刚性流程，输出一份**打开就能照着改封面、念口播、剪片子**的暗红杂志风单页 HTML 诊断报告。
 

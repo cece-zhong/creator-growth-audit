@@ -1,8 +1,10 @@
-# xhs-virality-diagnosis · 小红书作品传播价值深度诊断 Skill
+# creator-growth-audit · 社交媒体创作者增长诊断 Skill
 
-> **Turn raw Xiaohongshu / Douyin / Bilibili creator analytics + covers + videos into a step-by-step, executable dual wine-red bilingual HTML diagnosis report — zero generic AI fluff.**
+> **Crafted by [Cece (@cece-zhong)](https://github.com/cece-zhong)** — *Ideas made useful.*
 >
-> 将创作者的后台数据截图 / CSV、封面图与视频片段，转化为一份**打开就能照着改封面、念前 5 秒口播、剪中段节奏、发置顶评论**的双酒红高定交互式 HTML 诊断报告（支持右上角 `中文 / EN` 一键切换 + Notion 风格左侧折叠目录）。
+> **Turn raw social media creator analytics + covers + videos (Xiaohongshu, Douyin, TikTok, Instagram, YouTube, Bilibili) into a step-by-step, executable dual wine-red bilingual HTML diagnosis report — zero generic AI fluff.**
+>
+> 将创作者在任意社交平台（小红书 / 抖音 / B站 / TikTok / Instagram / YouTube）的后台数据截图 / CSV、封面图与视频片段，转化为一份**打开就能照着改封面、念前 5 秒口播、剪中段节奏、发置顶评论**的双酒红高定交互式 HTML 诊断报告（支持右上角 `中文 / EN` 一键切换 + Notion 风格左侧折叠目录）。
 
 ---
 
@@ -24,13 +26,13 @@
 ## 📦 目录结构 / Repository Structure
 
 ```text
-xhs-virality-diagnosis-skill/
+creator-growth-audit/
 ├── examples/
 │   └── sample-posts.csv              # 匿名化示例数据（可直接试跑）
-└── xhs-virality-diagnosis/           # 可直接安装的完整 Skill 目录
+└── creator-growth-audit/             # 可直接安装的完整 Skill 目录
     ├── SKILL.md                      # 完整诊断工作流与强制 5 步解剖规范
     ├── references/
-    │   ├── platform-benchmarks.md    # 平台曝光机制、CES 权重与双轨标准
+    │   ├── platform-benchmarks.md    # 多平台曝光机制、互动权重与双轨标准
     │   ├── anatomy-frameworks.md     # 四大板块解剖模板与 5 步开头公式库
     │   └── report-design-system.md   # 双酒红视觉系统与交互组件规范
     ├── templates/
@@ -49,30 +51,30 @@ xhs-virality-diagnosis-skill/
 
 ```bash
 # Antigravity (Global)
-cp -R xhs-virality-diagnosis ~/.gemini/config/skills/
+cp -R creator-growth-audit ~/.gemini/config/skills/
 
 # Claude Code (Global)
-cp -R xhs-virality-diagnosis ~/.claude/skills/
+cp -R creator-growth-audit ~/.claude/skills/
 
 # Cursor / Workspace-local (.agents)
-cp -R xhs-virality-diagnosis .agents/skills/
+cp -R creator-growth-audit .agents/skills/
 ```
 
 安装完成后，直接在新对话里丢入你的后台截图 / CSV 表格 / 封面图，说：
-> **「用 xhs-virality-diagnosis 帮我分析这批小红书数据并生成可执行诊断报告」**
+> **「用 creator-growth-audit 帮我分析这批账号数据并生成可执行诊断报告」**
 
 ### 2. 或直接用命令行试跑示例数据 / Try the CLI on Sample Data
 
 ```bash
 # Step 1: 核验数据、计算双轨基准与漏斗掉点
-python3 xhs-virality-diagnosis/scripts/audit_and_benchmark.py \
+python3 creator-growth-audit/scripts/audit_and_benchmark.py \
   examples/sample-posts.csv \
   --platform xiaohongshu \
   --niche tool_tutorial \
   --output sample-audit.json
 
 # Step 2: 一键渲染自包含双语 HTML 报告
-python3 xhs-virality-diagnosis/scripts/render_report.py \
+python3 creator-growth-audit/scripts/render_report.py \
   sample-audit.json \
   --output sample-report.html
 
