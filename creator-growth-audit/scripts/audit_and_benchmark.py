@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit creator post data with platform/niche-adaptive dual-track benchmarks, small-sample guards, funnel drop-off detection, and topic matrix."""
+"""Audit creator post data with global multi-platform & 6-archetype dual-track benchmarks, small-sample guards, funnel drop-off detection, topic matrix, and v1-vs-v2 round diff."""
 
 import argparse
 import csv
@@ -7,14 +7,43 @@ import json
 from collections import defaultdict
 from pathlib import Path
 from statistics import median
+from typing import Optional
 
 COUNT_FIELDS = ("impressions", "views", "likes", "comments", "saves", "shares", "follows")
 PCT_FIELDS = ("cover_ctr_pct", "exit_2s_pct", "retention_5s_pct", "completion_pct")
 NUMBER_FIELDS = COUNT_FIELDS + PCT_FIELDS + ("duration_s", "avg_watch_s", "fan_view_pct")
 
-# Adaptive benchmark presets by (platform, niche)
-BENCHMARK_PRESETS = {
-    ("xiaohongshu", "tool_tutorial"): {
+NICHE_ALIASES = {
+    "tool_tutorial": "tutorial_tool",
+    "tutorial_tool": "tutorial_tool",
+    "lifestyle": "vlog_lifestyle",
+    "vlog_lifestyle": "vlog_lifestyle",
+    "opinion": "knowledge_opinion",
+    "knowledge_opinion": "knowledge_opinion",
+    "consumer_goods": "product_review",
+    "product_review": "product_review",
+    "food_travel": "food_travel",
+    "story_interview": "story_interview",
+}
+
+PLATFORMS = ["xiaohongshu", "douyin", "bilibili", "youtube", "instagram", "tiktok", "linkedin"]
+NICHES = [
+    "tutorial_tool",
+    "vlog_lifestyle",
+    "knowledge_opinion",
+    "product_review",
+    "food_travel",
+    "story_interview",
+    # Backward-compatible aliases
+    "tool_tutorial",
+    "consumer_goods",
+    "lifestyle",
+    "opinion",
+]
+
+# Platform base presets (domain reference lines)
+PLATFORM_PRESETS = {
+    "xiaohongshu": {
         "cover_ctr_pct": {"ok": 8.0, "warn": 4.0, "reverse": False, "label": "封面点击率"},
         "exit_2s_pct": {"ok": 30.0, "warn": 42.0, "reverse": True, "label": "2秒退出率"},
         "retention_5s_pct": {"ok": 50.0, "warn": 35.0, "reverse": False, "label": "5秒完播/留存"},
@@ -24,27 +53,37 @@ BENCHMARK_PRESETS = {
         "follow_rate_pct": {"ok": 1.0, "warn": 0.4, "reverse": False, "label": "关注转化率"},
         "engagement_rate_pct": {"ok": 12.0, "warn": 6.0, "reverse": False, "label": "总互动率"},
     },
-    ("xiaohongshu", "consumer_goods"): {
-        "cover_ctr_pct": {"ok": 6.0, "warn": 3.0, "reverse": False, "label": "封面点击率"},
-        "exit_2s_pct": {"ok": 32.0, "warn": 45.0, "reverse": True, "label": "2秒退出率"},
-        "retention_5s_pct": {"ok": 45.0, "warn": 30.0, "reverse": False, "label": "5秒完播/留存"},
-        "save_rate_pct": {"ok": 4.5, "warn": 2.0, "reverse": False, "label": "收藏率"},
-        "comment_rate_pct": {"ok": 0.8, "warn": 0.3, "reverse": False, "label": "评论率"},
-        "share_rate_pct": {"ok": 0.6, "warn": 0.2, "reverse": False, "label": "分享率"},
-        "follow_rate_pct": {"ok": 0.8, "warn": 0.3, "reverse": False, "label": "关注转化率"},
-        "engagement_rate_pct": {"ok": 10.0, "warn": 5.0, "reverse": False, "label": "总互动率"},
+    "youtube": {
+        "cover_ctr_pct": {"ok": 6.0, "warn": 3.5, "reverse": False, "label": "Impression CTR"},
+        "exit_2s_pct": {"ok": 28.0, "warn": 40.0, "reverse": True, "label": "Swiped Away / Early Drop"},
+        "retention_5s_pct": {"ok": 65.0, "warn": 50.0, "reverse": False, "label": "Viewed / 5s Hold"},
+        "save_rate_pct": {"ok": 2.5, "warn": 1.0, "reverse": False, "label": "Playlist/Save Rate"},
+        "comment_rate_pct": {"ok": 0.4, "warn": 0.15, "reverse": False, "label": "Comment Rate"},
+        "share_rate_pct": {"ok": 0.6, "warn": 0.2, "reverse": False, "label": "Share Rate"},
+        "follow_rate_pct": {"ok": 0.8, "warn": 0.3, "reverse": False, "label": "Sub Conversion"},
+        "engagement_rate_pct": {"ok": 6.0, "warn": 3.0, "reverse": False, "label": "Engagement Rate"},
     },
-    ("xiaohongshu", "lifestyle"): {
-        "cover_ctr_pct": {"ok": 7.0, "warn": 3.5, "reverse": False, "label": "封面点击率"},
-        "exit_2s_pct": {"ok": 30.0, "warn": 45.0, "reverse": True, "label": "2秒退出率"},
-        "retention_5s_pct": {"ok": 48.0, "warn": 32.0, "reverse": False, "label": "5秒完播/留存"},
-        "save_rate_pct": {"ok": 3.5, "warn": 1.5, "reverse": False, "label": "收藏率"},
-        "comment_rate_pct": {"ok": 1.0, "warn": 0.4, "reverse": False, "label": "评论率"},
-        "share_rate_pct": {"ok": 0.8, "warn": 0.3, "reverse": False, "label": "分享率"},
-        "follow_rate_pct": {"ok": 0.8, "warn": 0.3, "reverse": False, "label": "关注转化率"},
-        "engagement_rate_pct": {"ok": 10.0, "warn": 5.0, "reverse": False, "label": "总互动率"},
+    "instagram": {
+        "cover_ctr_pct": {"ok": 5.0, "warn": 2.5, "reverse": False, "label": "Cover Tap Rate"},
+        "exit_2s_pct": {"ok": 30.0, "warn": 42.0, "reverse": True, "label": "3s Drop-off"},
+        "retention_5s_pct": {"ok": 60.0, "warn": 45.0, "reverse": False, "label": "Hook Hold Rate"},
+        "save_rate_pct": {"ok": 2.5, "warn": 1.0, "reverse": False, "label": "Save Rate"},
+        "comment_rate_pct": {"ok": 0.5, "warn": 0.2, "reverse": False, "label": "Comment Rate"},
+        "share_rate_pct": {"ok": 1.0, "warn": 0.4, "reverse": False, "label": "Sends/Shares per Reach"},
+        "follow_rate_pct": {"ok": 0.6, "warn": 0.25, "reverse": False, "label": "Follow Rate"},
+        "engagement_rate_pct": {"ok": 7.0, "warn": 3.5, "reverse": False, "label": "Engagement Rate"},
     },
-    ("douyin", "tool_tutorial"): {
+    "tiktok": {
+        "cover_ctr_pct": {"ok": 5.0, "warn": 2.5, "reverse": False, "label": "Profile Tap Rate"},
+        "exit_2s_pct": {"ok": 25.0, "warn": 38.0, "reverse": True, "label": "2s Swipe-Away"},
+        "retention_5s_pct": {"ok": 55.0, "warn": 40.0, "reverse": False, "label": "5s Retention"},
+        "save_rate_pct": {"ok": 3.0, "warn": 1.2, "reverse": False, "label": "Save Rate"},
+        "comment_rate_pct": {"ok": 0.5, "warn": 0.2, "reverse": False, "label": "Comment Rate"},
+        "share_rate_pct": {"ok": 1.0, "warn": 0.4, "reverse": False, "label": "Share Rate"},
+        "follow_rate_pct": {"ok": 0.8, "warn": 0.3, "reverse": False, "label": "Follow Rate"},
+        "engagement_rate_pct": {"ok": 8.0, "warn": 4.0, "reverse": False, "label": "Engagement Rate"},
+    },
+    "douyin": {
         "cover_ctr_pct": {"ok": 5.0, "warn": 2.5, "reverse": False, "label": "封面点击率(次要)"},
         "exit_2s_pct": {"ok": 25.0, "warn": 38.0, "reverse": True, "label": "前2秒划走率"},
         "retention_5s_pct": {"ok": 55.0, "warn": 40.0, "reverse": False, "label": "5秒完播率"},
@@ -54,7 +93,7 @@ BENCHMARK_PRESETS = {
         "follow_rate_pct": {"ok": 0.8, "warn": 0.3, "reverse": False, "label": "转粉率"},
         "engagement_rate_pct": {"ok": 8.0, "warn": 4.0, "reverse": False, "label": "总互动率"},
     },
-    ("bilibili", "tool_tutorial"): {
+    "bilibili": {
         "cover_ctr_pct": {"ok": 7.0, "warn": 4.0, "reverse": False, "label": "封面点击率"},
         "exit_2s_pct": {"ok": 28.0, "warn": 40.0, "reverse": True, "label": "开头流失率"},
         "retention_5s_pct": {"ok": 60.0, "warn": 45.0, "reverse": False, "label": "前5秒留存"},
@@ -64,14 +103,37 @@ BENCHMARK_PRESETS = {
         "follow_rate_pct": {"ok": 1.0, "warn": 0.4, "reverse": False, "label": "关注转化率"},
         "engagement_rate_pct": {"ok": 10.0, "warn": 5.0, "reverse": False, "label": "总互动率"},
     },
+    "linkedin": {
+        "cover_ctr_pct": {"ok": 4.0, "warn": 2.0, "reverse": False, "label": "Click/Expand Rate"},
+        "exit_2s_pct": {"ok": 35.0, "warn": 50.0, "reverse": True, "label": "Early Scroll-Past"},
+        "retention_5s_pct": {"ok": 45.0, "warn": 30.0, "reverse": False, "label": "5s Hold Rate"},
+        "save_rate_pct": {"ok": 1.5, "warn": 0.6, "reverse": False, "label": "Save Rate"},
+        "comment_rate_pct": {"ok": 0.5, "warn": 0.2, "reverse": False, "label": "Comment Rate"},
+        "share_rate_pct": {"ok": 0.4, "warn": 0.15, "reverse": False, "label": "Repost Rate"},
+        "follow_rate_pct": {"ok": 0.5, "warn": 0.2, "reverse": False, "label": "Follow Rate"},
+        "engagement_rate_pct": {"ok": 3.5, "warn": 1.5, "reverse": False, "label": "Engagement Rate"},
+    },
+}
+
+# Niche adjustments on top of platform defaults (Xiaohongshu & general)
+NICHE_OVERRIDES = {
+    "vlog_lifestyle": {"cover_ctr_pct": (7.0, 3.5), "save_rate_pct": (3.5, 1.5), "comment_rate_pct": (1.0, 0.4)},
+    "product_review": {"cover_ctr_pct": (6.0, 3.0), "save_rate_pct": (4.5, 2.0)},
+    "food_travel": {"cover_ctr_pct": (7.5, 4.0), "save_rate_pct": (6.0, 3.0), "share_rate_pct": (1.2, 0.5)},
+    "knowledge_opinion": {"save_rate_pct": (4.0, 2.0), "comment_rate_pct": (1.0, 0.4), "share_rate_pct": (1.0, 0.4)},
+    "story_interview": {"save_rate_pct": (3.0, 1.2), "comment_rate_pct": (1.0, 0.4), "share_rate_pct": (1.2, 0.5)},
 }
 
 
 def get_benchmarks(platform: str, niche: str):
-    return BENCHMARK_PRESETS.get(
-        (platform, niche),
-        BENCHMARK_PRESETS.get((platform, "tool_tutorial"), BENCHMARK_PRESETS[("xiaohongshu", "tool_tutorial")]),
-    )
+    base = {k: dict(v) for k, v in PLATFORM_PRESETS.get(platform, PLATFORM_PRESETS["xiaohongshu"]).items()}
+    canonical_niche = NICHE_ALIASES.get(niche, "tutorial_tool")
+    if platform == "xiaohongshu" and canonical_niche in NICHE_OVERRIDES:
+        for k, (ok_v, warn_v) in NICHE_OVERRIDES[canonical_niche].items():
+            if k in base:
+                base[k]["ok"] = ok_v
+                base[k]["warn"] = warn_v
+    return base, canonical_niche
 
 
 def parse_number(raw, field, issues):
@@ -151,7 +213,6 @@ def audit_post(raw, seen):
         issues.append("异常口径：平均观看时长大于视频总时长，已隔离不用于深度比较")
         avg_watch_valid = False
 
-    # Small-sample / high-fan-share guardrail so non-viral posts don't mislead Top rankings
     sample_warnings = []
     if row["views"] is not None and row["views"] < 300:
         sample_warnings.append("观看<300小样本")
@@ -210,29 +271,80 @@ def locate_bottleneck(post_data, medians, rules):
     if post_data.get("small_sample_guard"):
         return f"小样本/老粉偏高（{post_data['small_sample_guard']}），未破圈"
     if exit2 is not None and exit2 > rules["exit_2s_pct"]["warn"]:
-        return f"前5秒开头（2秒退出率{exit2}%，点击后迅速流失）"
+        return f"前5秒开头（开头退出率{exit2}%，点击后迅速流失）"
     if ret5 is not None and ret5 < rules["retention_5s_pct"]["warn"]:
-        return f"前5秒开头（5秒完播{ret5}%，未及时兑现承诺）"
+        return f"前5秒开头（前5秒留存{ret5}%，未及时兑现承诺）"
     if prog is not None and prog < 15.0:
         return f"中段观看深度（观看进度仅{prog}%，节奏拖沓或失焦）"
     if save_r is not None and save_r < rules["save_rate_pct"]["warn"]:
-        return f"交付物与收藏钩子（收藏率仅{save_r}%，缺少可带走模板）"
+        return f"交付物与收藏钩子（收藏率仅{save_r}%，缺少可带走价值点）"
     if cmt_r is not None and cmt_r < rules["comment_rate_pct"]["warn"]:
         return f"评论互动缺口（评论率仅{cmt_r}%，补置顶低门槛提问可放大推流）"
     if ctr is not None and medians.get("cover_ctr_pct") and ctr < medians["cover_ctr_pct"] - 1.0:
-        return "封面与标题（低于本号中位数，可升级为人物+成品特写）"
+        return "封面与标题（低于本号中位数，可升级视觉主体与标题钩子）"
     return "各项均衡优秀，可作为核心模板复制放大"
+
+
+def compute_round_diff(prev_path: Optional[Path], current_baselines: dict, current_posts: list):
+    if not prev_path or not prev_path.exists():
+        return None
+    prev = json.loads(prev_path.read_text(encoding="utf-8"))
+    prev_b = prev.get("baselines") or {}
+    prev_posts = prev.get("posts") or []
+
+    def avg_views_of(posts_list):
+        vals = [p["data"]["views"] for p in posts_list if p.get("data", {}).get("views") is not None]
+        return round(sum(vals) / len(vals)) if vals else None
+
+    prev_avg_v = avg_views_of(prev_posts)
+    curr_avg_v = avg_views_of(current_posts)
+
+    metrics = []
+    specs = [
+        ("avg_views", "篇均观看", "Avg Views", prev_avg_v, curr_avg_v, "", False),
+        ("cover_ctr_pct", "封面 CTR 中位数", "Median Cover CTR", prev_b.get("cover_ctr_pct", {}).get("median"), current_baselines.get("cover_ctr_pct", {}).get("median"), "%", False),
+        ("retention_5s_pct", "5 秒留存中位数", "Median 5s Retention", prev_b.get("retention_5s_pct", {}).get("median"), current_baselines.get("retention_5s_pct", {}).get("median"), "%", False),
+        ("watch_progress_pct", "观看进度中位数", "Median Watch Depth", prev_b.get("watch_progress_pct", {}).get("median"), current_baselines.get("watch_progress_pct", {}).get("median"), "%", False),
+        ("save_rate_pct", "收藏率中位数", "Median Save Rate", prev_b.get("save_rate_pct", {}).get("median"), current_baselines.get("save_rate_pct", {}).get("median"), "%", False),
+        ("comment_rate_pct", "评论率中位数", "Median Comment Rate", prev_b.get("comment_rate_pct", {}).get("median"), current_baselines.get("comment_rate_pct", {}).get("median"), "%", False),
+    ]
+    improved = 0
+    for key, zh, en, pv, cv, unit, rev in specs:
+        delta = round(cv - pv, 2) if (pv is not None and cv is not None) else None
+        better = None
+        if delta is not None:
+            better = (delta < 0) if rev else (delta > 0)
+            if better:
+                improved += 1
+        metrics.append({
+            "key": key,
+            "label_zh": zh,
+            "label_en": en,
+            "prev": pv,
+            "curr": cv,
+            "delta": delta,
+            "unit": unit,
+            "improved": better,
+        })
+
+    return {
+        "prev_post_count": prev.get("post_count"),
+        "curr_post_count": len(current_posts),
+        "improved_count": improved,
+        "metrics": metrics,
+    }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input_path", type=Path, help="CSV or JSON file containing post records")
-    parser.add_argument("--platform", default="xiaohongshu", choices=["xiaohongshu", "douyin", "bilibili"])
-    parser.add_argument("--niche", default="tool_tutorial", choices=["tool_tutorial", "consumer_goods", "lifestyle", "opinion"])
+    parser.add_argument("--platform", default="xiaohongshu", choices=PLATFORMS)
+    parser.add_argument("--niche", default="tutorial_tool", choices=NICHES)
+    parser.add_argument("--previous", type=Path, help="Optional previous audit_result.json for v1 vs v2 round comparison")
     parser.add_argument("--output", type=Path, help="Optional JSON output path")
     args = parser.parse_args()
 
-    rules = get_benchmarks(args.platform, args.niche)
+    rules, canonical_niche = get_benchmarks(args.platform, args.niche)
     raw_rows = load_rows(args.input_path)
     seen = set()
     audited = [audit_post(r, seen) for r in raw_rows]
@@ -296,11 +408,14 @@ def main():
         })
     topic_matrix.sort(key=lambda x: x["avg_views"] or 0, reverse=True)
 
+    round_diff = compute_round_diff(args.previous, baselines, audited)
+
     result = {
         "platform": args.platform,
-        "niche": args.niche,
+        "niche": canonical_niche,
         "post_count": len(audited),
         "baselines": baselines,
+        "round_diff": round_diff,
         "topic_matrix": topic_matrix,
         "posts": audited,
     }

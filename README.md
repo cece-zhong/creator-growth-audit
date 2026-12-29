@@ -36,15 +36,25 @@ Instead of generic AI advice like *"improve your hook"* or *"post more consisten
 
 ## ✨ What Makes This Different
 
-- **Dual-Track Benchmarks (`--platform` + `--niche`)**: Evaluates every post against both **platform/niche reference lines** and **your own account median** so you never misread performance.
-- **Automatic Outlier & Small-Sample Guardrails**: Isolates anomalous metrics (e.g., `views > impressions`, `avg_watch > duration`) and flags low-sample / high-fan-share posts (`views < 300` or `fan_share > 25%`) so you never accidentally copy a non-viral outlier.
-- **Mandatory 5-Step Anatomy Lock**: Every core funnel stage (**Cover & Title**, **0–5s Opening**, **Mid-Video Depth**, **Engagement & Conversion**) strictly outputs:
-  1. Dual-track data benchmark (Green / Yellow / Red)
-  2. Top vs. Bottom real-content comparison
-  3. Concrete commonalities (what to repeat vs. stop)
-  4. Step-by-step **Before → After** rewrites (including a reusable **5-Step 0–5s Hook Formula** and 1-click copyable CTAs)
-  5. Single-variable experiment card
+- **6 Content Archetypes Adaptive Playbook** *(Not just for tech tutorials!)*: Automatically routes cover, title, 0–5s hook, time-coded mid-video pacing, and CTA blueprints across **Tutorials & AI Tools**, **Vlogs & Lifestyle**, **Knowledge & Opinion**, **Product Reviews**, **Food & Travel**, and **Stories & Interviews** — with transparent evidence labels separating account data, industry benchmarks, and editing heuristics.
+- **7 Global Platforms & Dual-Track Benchmarks**: Supports `--platform` (`youtube`, `instagram`, `tiktok`, `linkedin`, `xiaohongshu`, `douyin`, `bilibili`) and evaluates every post against both **platform/niche reference lines** and **your own account median**.
+- **2-Tier Quick Start (30-Second Onboarding)**: Start with just **5–10 analytics screenshots (or 1 CSV) + covers** for an instant funnel & cover audit — or add 2–3 clips/transcripts to unlock second-by-second 0–5s and mid-video rewrites.
+- **Round-over-Round Progress Diff (`--previous`)**: Pass your previous `audit_result.json` on your next review to render a **Before vs. After Progress Card** proving exactly how much your CTR, 5s retention, and watch depth improved.
+- **1-Click Clean Plain-Text Filming Brief**: Export your next-week action brief directly from the HTML report with **zero Markdown symbols (`*`, `>`)** — ready to paste into Obsidian, Notion, Apple Notes, or a teleprompter.
 - **Zero-Dependency Self-Contained HTML**: Dual wine-red editorial design, instant **`中文 / EN`** toggle, Notion-style collapsible sidebar TOC, smooth scroll-scale page transitions, and 100% local privacy.
+
+---
+
+## 🎯 Built for 6 Creator Archetypes
+
+| Content Archetype | `--niche` | Tailored Cover, Hook & Pacing Focus |
+| :--- | :--- | :--- |
+| **Tutorials & AI Tools** | `tutorial_tool` | Output-first 0–2s hook, Step 1 before 25s, 3s screenshot summary |
+| **Vlogs & Lifestyle** | `vlog_lifestyle` | Cinematic highlight slice + identity anchor, ambient ASMR breathers, mid-video twist |
+| **Knowledge & Opinion** | `knowledge_opinion` | Counter-intuitive hook + proof, visual shift every 3–6s, debate CTA |
+| **Product Reviews** | `product_review` | Before/After proof, mid-video honest flaw reveal, comparison scorecard |
+| **Food & Travel** | `food_travel` | Sensory close-up + ASMR, price/queue contrast, saveable address/budget card |
+| **Stories & Interviews** | `story_interview` | Sharpest 3s quote upfront, B-roll immersion, emotional cliffhanger |
 
 ---
 
@@ -96,12 +106,20 @@ Then simply drop your analytics screenshots / CSV export + post covers into a ch
 ### Option 2: Run the CLI Directly on Sample Data
 
 ```bash
-# 1. Audit metrics, compute dual-track benchmarks & locate primary bottlenecks
+# 1. Audit metrics across any of the 7 platforms & 6 archetypes
 python3 creator-growth-audit/scripts/audit_and_benchmark.py \
   examples/sample-posts.csv \
-  --platform xiaohongshu \
-  --niche tool_tutorial \
+  --platform youtube \
+  --niche tutorial_tool \
   --output sample-audit.json
+
+# (Optional) Round 2 comparison mode — auto-generates a Before vs. After Progress Card
+python3 creator-growth-audit/scripts/audit_and_benchmark.py \
+  examples/sample-posts.csv \
+  --platform youtube \
+  --niche tutorial_tool \
+  --previous prev-audit.json \
+  --output round2-audit.json
 
 # 2. Render the self-contained bilingual HTML report
 python3 creator-growth-audit/scripts/render_report.py \
@@ -111,6 +129,13 @@ python3 creator-growth-audit/scripts/render_report.py \
 # 3. Preview in your browser
 open sample-report.html
 ```
+
+### ⚡ 30-Second Data Export Cheat Sheet
+- **YouTube**: YouTube Studio → Analytics → Advanced Mode → **Export CSV**
+- **Instagram**: Professional Dashboard → Insights → Screenshot post metrics (*Watch Time, Sends/Shares, Saves*)
+- **TikTok**: TikTok Studio → Analytics → Content → Screenshot Overview + Retention or **Export CSV**
+- **LinkedIn**: LinkedIn Analytics → Posts → **Export**
+- **Xiaohongshu / Douyin / Bilibili**: Creator Studio → Post Analytics → Screenshot core metrics & traffic sources (5–10 posts is enough for Light Start!)
 
 ---
 

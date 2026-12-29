@@ -236,15 +236,23 @@ a{color:inherit}
     const progMed = b.watch_progress_pct?.median;
     const cmtMed = b.comment_rate_pct?.median;
 
+    const rd = audit.round_diff;
+    const diffHtml = rd ? `<div class="step-head"><em>ROUND DIFF</em><h3>${T(`二次复盘战绩对比（上轮 ${rd.prev_post_count} 篇 → 本轮 ${rd.curr_post_count} 篇 · ${rd.improved_count} 项指标提升）`, `Round-over-Round Progress (${rd.prev_post_count} → ${rd.curr_post_count} posts · ${rd.improved_count} metrics improved)`)}</h3></div>
+      <div class="grid-3" style="margin-bottom:18px">${rd.metrics.map(m => {
+        const dTxt = m.delta == null ? T('待补','N/A') : `${m.delta > 0 ? '+' : ''}${m.delta}${m.unit}`;
+        const st = m.improved === true ? 'is-good' : m.improved === false ? 'is-bad' : '';
+        return `<div class="card ${st}" style="padding:14px 16px"><h4 style="margin-bottom:6px;font-size:13.5px">${T(m.label_zh, m.label_en)} ${badge(m.improved===true?'ok':m.improved===false?'bad':'na', dTxt, dTxt)}</h4><p style="margin:0;font:600 18px var(--sans)">${m.prev ?? '-'}${m.unit} → ${m.curr ?? '-'}${m.unit}</p></div>`;
+      }).join('')}</div>` : '';
+
     const s1 = `<section class="slide is-wine cover" id="cover">
-      <div class="eyebrow">${T('创作者数据洞察','CREATOR INSIGHTS')} · ${safe(audit.platform.toUpperCase())}</div>
+      <div class="eyebrow">${T('创作者数据洞察','CREATOR INSIGHTS')} · ${safe(audit.platform.toUpperCase())} · ${safe((audit.niche||'').toUpperCase())}</div>
       <div><h1>Ideas made useful.</h1><p class="cover-sub">${T('数据分析与可执行性改进报告','Data Analysis & Actionable Growth Report')}</p></div>
       <div class="cover-foot"><a href="#s-overview" style="text-decoration:none">${T('向下滚动探索 ↓','Scroll to explore ↓')}</a><span>01 / 08</span></div>
     </section>`;
 
     const s2 = slide('s-overview', '02', 'is-deep', 'See the whole picture.', '账号总览与选题定位矩阵',
       T('30 秒体检总控台 + 播放分布 + 选题类型表现矩阵，快速锁定最大漏斗掉点。','30-second health console, view distribution, and topic positioning matrix.'),
-      `<div class="step-head"><em>STEP 00</em><h3>${T('30 秒体检总控台','30-Second Health Console')}</h3></div>
+      `${diffHtml}<div class="step-head"><em>STEP 00</em><h3>${T('30 秒体检总控台','30-Second Health Console')}</h3></div>
       <div class="kpi-grid">
         <div class="kpi ${ctrMed>=8?'is-ok':ctrMed>=4?'is-warn':'is-bad'}"><span>${T('封面点击率中位数','Median Cover CTR')}</span><strong>${pct(ctrMed)}</strong>${badge(ctrMed>=8?'ok':ctrMed>=4?'warn':'bad')}</div>
         <div class="kpi ${retMed>=50?'is-ok':retMed>=35?'is-warn':'is-bad'}"><span>${T('5 秒留存中位数','Median 5s Retention')}</span><strong>${pct(retMed)}</strong>${badge(retMed>=50?'ok':retMed>=35?'warn':'bad')}</div>
@@ -317,9 +325,42 @@ a{color:inherit}
       </div>`,
       T('零成本最高回报的两件事：高码率直传 + 前 5 秒砍净气口并切 2 次真实成品画面。','Highest zero-cost wins: high-bitrate upload + zero dead air and ≥2 cuts in 0–5s.'));
 
+    const topTopic = audit.topic_matrix[0]?.topic_group || T('核心高表现选题','Top Topic Pillar');
+    const fixPosts = [...items].sort((a,b) => (a.retention_5s_pct ?? 999) - (b.retention_5s_pct ?? 999)).slice(0, 3);
+    const cleanBrief = lang === 'en'
+      ? [
+          `NEXT-WEEK FILMING BRIEF (${audit.platform.toUpperCase()} / ${audit.niche})`,
+          ``,
+          `1. Double Down Topic: ${topTopic}`,
+          `2. Priority Fixes:`,
+          ...fixPosts.map((p, i) => `   ${i+1}) ${p.title || p.short} -> ${p.bottleneck}`),
+          ``,
+          `3. Pre-Publish 60s Checklist:`,
+          `   [ ] Cover: single clear hero focal point, safe above bottom 28px`,
+          `   [ ] 0-5s Hook: zero filler intros, >=2 visual cuts, clear value/conflict`,
+          `   [ ] Mid-Video: cut dead air, visual shift every 4-12s, 1 mid-video twist`,
+          `   [ ] Export: 1080P / 60fps high bitrate, direct upload`,
+          `   [ ] CTA: 3s screenshot summary frame + low-friction pinned comment within 60s`
+        ].join('\n')
+      : [
+          `下周拍摄与改稿纯文本任务单（${audit.platform} / ${audit.niche}）`,
+          ``,
+          `一、优先放大选题：${topTopic}`,
+          `二、优先急救作品：`,
+          ...fixPosts.map((p, i) => `${i+1}. ${p.title || p.short} —— ${p.bottleneck}`),
+          ``,
+          `三、开拍与发布前 60 秒自检：`,
+          `1. 封面：单一高清视觉主体，短字避开底部 28px 遮挡区`,
+          `2. 前 5 秒：删净寒暄与 >0.3s 停顿气口，至少 2 次画面切换`,
+          `3. 中段节奏：按内容类型控制黄金时长，中段埋 1 个对比/转折微钩子`,
+          `4. 画质导出：1080P / 60fps 高码率直传，不经聊天软件压缩`,
+          `5. 互动钩子：片尾 3 秒总结帧 + 发布后 60 秒发 1 条极简置顶评论`
+        ].join('\n');
+
     const s8 = slide('s-action', '08', 'is-deep', 'Ship the next three.', '下周可执行作战总表',
-      T('开拍前 60 秒自检清单（自动保存勾选）+ 下一轮实验复盘对比表。','Interactive 60-second pre-publish checklist + editable next-round experiment tracker.'),
-      `<div class="step-head"><em>STEP 01</em><h3>${T('开拍 & 发布前 60 秒自检清单','Pre-Publish 60-Second Checklist')} (<span id="chkProg">0/6</span>)</h3></div>
+      T('开拍前 60 秒自检清单（自动保存勾选）+ 一键复制纯文本拍摄单（适配 Obsidian/备忘录/提词器，无星号箭头）+ 下一轮实验复盘对比表。','Interactive 60-second pre-publish checklist + 1-click clean plain-text filming brief (Obsidian/Notes ready) + experiment tracker.'),
+      `<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="copy-btn" style="padding:7px 14px;border-color:var(--rose);color:var(--ice)" data-copy="${safe(cleanBrief)}">${T('📋 一键复制纯文本拍摄单（无 Markdown 符号）','📋 Copy Clean Plain-Text Filming Brief')}</button></div>
+      <div class="step-head"><em>STEP 01</em><h3>${T('开拍 & 发布前 60 秒自检清单','Pre-Publish 60-Second Checklist')} (<span id="chkProg">0/6</span>)</h3></div>
       <div class="checklist" id="checklist">
         ${[
           T('封面采用 40% 人物 + 60% 单一成品特写，避开底部 28px 遮挡区','Cover uses 40% face + 60% single hero output above bottom 28px'),

@@ -11,12 +11,11 @@ description: Diagnose a social media creator's account and posts (Xiaohongshu, D
 
 ---
 
-## 0. 输入接收与 10 秒核对（低门槛混合输入）
+## 0. 输入接收、分级起步与 30 秒核对（极低门槛混合输入）
 
-小红书创作者后台私有数据（曝光、CTR、2s 退出、5s 留存、流量来源）无法仅凭主页链接自动抓取。支持用户通过以下任意组合输入：
-1. **数据层**：后台数据截图（多图批量 OCR 提取）或导出的 CSV / JSON 表格。
-2. **视觉与文本层**：对应作品的封面原图、完整标题、话题标签。
-3. **视频与互动层**（至少提供 2–3 条代表作，含高分与低分）：完整视频 / 前 5 秒切片 / 带时间码逐字稿，以及公开评论区高频原话。
+各社媒平台后台私有数据（曝光、CTR、2s/3s 退出、5s 留存、流量来源）无法仅凭主页链接抓取。支持**两档起步模式**（各平台 30 秒取数路径见 `references/platform-benchmarks.md`）：
+- **轻量起步版（1 分钟出报告 · 无需视频文件）**：仅提供 **5–10 张后台截图（或 1 份 CSV）+ 对应封面图** → 立刻生成 30 秒体检总控台、流量入口拆解、Top 3 vs Bottom 3 封面标题解剖与选题定位矩阵，并明确提示“补传哪 2 条视频前 5 秒即可解锁逐秒改稿”。
+- **完整深度版**：额外提供 **2–3 条代表作（高分与低分）的视频片段或逐字稿 + 评论区原话** → 解锁 `0–2s / 2–4s / 4–5s` 逐秒改稿与中段节奏重构。
 
 **核对原则**：
 - 以每篇作品为最小单元，分配稳定 `post_id`，绑定所有数据与素材。
@@ -30,10 +29,22 @@ description: Diagnose a social media creator's account and posts (Xiaohongshu, D
 在写任何分析结论前，先将提取的数据整理为 CSV/JSON 并运行核验与基准脚本：
 
 ```bash
-python3 scripts/audit_and_benchmark.py <input.csv_or_json> --platform xiaohongshu --niche tool_tutorial --output audit_result.json
+python3 scripts/audit_and_benchmark.py <input.csv_or_json> \
+  --platform xiaohongshu \
+  --niche tutorial_tool \
+  --output audit_result.json
+
+# 二次复盘对比模式（自动生成 v1 vs v2 改稿战绩对比卡）
+python3 scripts/audit_and_benchmark.py <round2.csv_or_json> \
+  --platform youtube \
+  --niche vlog_lifestyle \
+  --previous round1_audit.json \
+  --output round2_audit.json
 ```
 
-> **平台与赛道自适应**：根据用户实际平台（`--platform xiaohongshu|douyin|bilibili`）和赛道（`--niche tool_tutorial|consumer_goods|lifestyle|opinion`）切换对应基准线（如消费品 CTR 6%/3%，抖音弱化封面 CTR 强化前 2–5 秒与复播率）。
+> **全球 7 平台 & 6 大内容类型自适应**：
+> - `--platform` 支持：`xiaohongshu | youtube | instagram | tiktok | linkedin | douyin | bilibili`
+> - `--niche` 支持：`tutorial_tool | vlog_lifestyle | knowledge_opinion | product_review | food_travel | story_interview`（兼容旧别名 `tool_tutorial / consumer_goods / lifestyle / opinion`）
 
 脚本会自动完成：
 1. **异常拦截与小样本防误导**：检查 `views > impressions`、`avg_watch_s > duration_s`、占位标题、缺失快照日期/视频时长；自动对 **观看 < 300 或老粉占比 > 25%** 的作品打上 `small_sample_guard` 标签，避免在 Top 排序中误导创作者学错榜样。

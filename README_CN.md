@@ -36,10 +36,25 @@
 
 ## ✨ 核心特性
 
-- **双轨数据标尺（平台 & 赛道自适应）**：同时对照「平台/赛道经验参考线 + 本账号中位数」输出红/黄/绿状态，支持 `--platform` 与 `--niche` 灵活切换。
-- **自动异常拦截与小样本防误导**：自动隔离 `观看 > 曝光`、`均播 > 视频总长` 等异常口径，并自动标记 `观看 < 300` 或 `老粉占比 > 25%` 的小样本，避免学错榜样。
-- **强制 5 步解剖锁**：封面与标题 / 前 5 秒开头 / 中段观看进度 / 互动钩子四大核心环节，强制输出「双轨标尺 → Top vs Bottom 并排拆解 → 共性提炼 → 手把手 Before/After 改稿（含 5 步前 5 秒文案公式与一键复制话术）→ 单一变量实验卡」。
-- **零依赖单文件自包含 HTML**：双酒红交替翻页、滚屏缩放过渡、右上角 `中文 / EN` 无刷新切换、左侧 Notion 风格折叠目录，双击即可在浏览器离线查看。
+- **6 大内容类型自适应爆款公式**（不仅限 AI 教程！）：自动识别账号/作品类型，为 **教程工具、Vlog 生活方式、知识口播、好物测评、探店旅行、人物访谈** 分别匹配专属的封面构图、标题公式、前 5 秒结构、逐段中段节奏时间轴与互动钩子，并透明区分「账号实证 / 行业公开数据 / 剪辑经验」。
+- **全球 7 平台双轨基准**：原生支持 `xiaohongshu / youtube / instagram / tiktok / linkedin / douyin / bilibili`，同时对照「平台/赛道参考线 + 本账号中位数」输出红/黄/绿评级，自动拦截小样本与异常口径。
+- **30 秒极简取数 · 两档起步**：新手只丢 **5–10 张后台截图（或 1 份 CSV）+ 封面图** 即可 1 分钟跑出漏斗、流量入口与封面诊断；补传 2–3 条代表作视频即可解锁逐秒改稿。
+- **二次复盘战绩对比（`--previous`）**：第二轮复盘传入上期 `audit_result.json`，报告顶部自动生成 **改稿前后对比战绩卡**（直观展示 CTR、5s 留存、观看进度涨了多少）。
+- **一键复制纯文本拍摄单**：作战总表自带「一键复制纯文本拍摄单」按钮，**零 Markdown 星号 `*` / 箭头 `>`**，直接粘贴进 Obsidian、Notion、备忘录或提词器开拍。
+- **零依赖单文件双语 HTML**：双酒红交替翻页、滚屏缩放过渡、右上角 `中文 / EN` 无刷新切换、左侧 Notion 折叠目录，100% 本地隐私运行。
+
+---
+
+## 🎯 适配 6 大创作者内容类型
+
+| 内容类型 | `--niche` 参数 | 专属封面、前 5 秒与中段节奏重点 |
+| :--- | :--- | :--- |
+| **教程 / AI 工具** | `tutorial_tool` | 成果前置 0–2s + 前 25s 出第一步 + 3s 截图总结帧 |
+| **Vlog / 生活方式** | `vlog_lifestyle` | 高情绪切片前置 + 身份锚点 + 环境 ASMR 呼吸段 + 中段小反转 |
+| **知识观点 / 职场口播** | `knowledge_opinion` | 反常识结论 + 案例背书 + 每 3–6s 视觉变动 + 二选一讨论钩子 |
+| **好物测评 / 避坑种草** | `product_review` | 前后对比实测 + 中段真实槽点拉信任 + 红黑榜对比表 |
+| **探店 / 旅行 / 美食** | `food_travel` | 感官特写 + 原声 ASMR + 人均反差 + 实用坐标避坑卡 |
+| **人物故事 / 访谈切片** | `story_interview` | 全片最炸 3s 金句原声前置 + 实拍空镜 B-roll + 金句长评共鸣 |
 
 ---
 
@@ -66,12 +81,20 @@ cp -R creator-growth-audit/creator-growth-audit .agents/skills/
 ### 方式 2：命令行直接试跑示例数据
 
 ```bash
-# 1. 数据核验、双轨评级与漏斗掉点定位
+# 1. 支持 7 大平台 × 6 大内容类型的数据核验与双轨评级
 python3 creator-growth-audit/scripts/audit_and_benchmark.py \
   examples/sample-posts.csv \
   --platform xiaohongshu \
-  --niche tool_tutorial \
+  --niche tutorial_tool \
   --output sample-audit.json
+
+# （可选）二次复盘对比模式：传入上期 JSON 自动生成改稿战绩对比卡
+python3 creator-growth-audit/scripts/audit_and_benchmark.py \
+  examples/sample-posts.csv \
+  --platform xiaohongshu \
+  --niche tutorial_tool \
+  --previous prev-audit.json \
+  --output round2-audit.json
 
 # 2. 一键渲染自包含双语 HTML 报告
 python3 creator-growth-audit/scripts/render_report.py \
@@ -81,6 +104,14 @@ python3 creator-growth-audit/scripts/render_report.py \
 # 3. 浏览器打开预览
 open sample-report.html
 ```
+
+### ⚡ 各平台 30 秒极简取数清单
+- **小红书**：创作者中心 → 笔记分析 → 截「核心数据」+「流量来源」（5–10 篇即可轻量启动）
+- **YouTube**：YouTube Studio → Analytics → Advanced Mode → 右上角 **Export CSV**
+- **Instagram**：Professional Dashboard → Insights → 截单条 Reels 数据（关注 Watch Time / Sends / Saves）
+- **TikTok**：TikTok Studio → Analytics → Content → 截 Overview + 留存曲线或导出 CSV
+- **LinkedIn**：LinkedIn Analytics → Posts → 右上角 **Export**
+- **抖音 / B站**：创作者服务平台 / 创作中心 → 稿件数据详情截图或导出表格
 
 ---
 
